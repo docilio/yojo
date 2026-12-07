@@ -1,0 +1,221 @@
+{
+  "version": "11b34a259bd1",
+  "model": "jev-1.14.0",
+  "questions": {
+    "road_type": {
+      "type": "choice",
+      "instructions": "What kind of road is the camera on in `frame`?",
+      "criteria": {
+        "motorway": "Multi-lane highway with a median or barrier and no junctions.",
+        "arterial": "Urban main road with junctions, signals or roundabouts.",
+        "service": "Access or service road to a mall, car park or building.",
+        "parking": "Inside a car park, parking aisle or under a parking shade.",
+        "ramp": "A slip road, on-ramp or off-ramp between a highway and another road."
+      }
+    },
+    "lanes_dir": {
+      "type": "choice",
+      "instructions": "How many marked lanes go in the camera's direction of travel in `frame`? Do not count the opposite carriageway, turn pockets, bus lanes or the shoulder.",
+      "criteria": {
+        "1": "One lane.",
+        "2": "Two lanes.",
+        "3": "Three lanes.",
+        "4+": "Four or more lanes."
+      }
+    },
+    "divided": {
+      "type": "noul",
+      "instructions": "Is the carriageway in `frame` physically divided from oncoming traffic (median, barrier, separate roadway)?"
+    },
+    "lane_change_ok": {
+      "type": "noul",
+      "instructions": "Are the lane markings next to the camera's lane in `frame` dashed (lane change allowed)?"
+    },
+    "surface": {
+      "type": "score",
+      "instructions": "How good is the road surface in `frame`?",
+      "criteria": [
+        "Damaged, potholed or unpaved.",
+        "Worn but drivable.",
+        "Smooth asphalt in good condition."
+      ]
+    },
+    "speed_limit": {
+      "type": "choice",
+      "instructions": "What speed limit (km/h) applies to the road the camera is driving on in `frame`? Use a sign if one is visible; otherwise the road type.",
+      "criteria": {
+        "10": "10 km/h.",
+        "20": "20 km/h.",
+        "30": "30 km/h.",
+        "40": "40 km/h.",
+        "60": "60 km/h.",
+        "80": "80 km/h.",
+        "100": "100 km/h.",
+        "120": "120 km/h.",
+        "140": "140 km/h."
+      }
+    },
+    "speed_sign_visible": {
+      "type": "noul",
+      "instructions": "Is a circular speed-limit sign with a number readable in `frame`?"
+    },
+    "speed_sign_box": {
+      "type": "box",
+      "instructions": "The circular speed-limit sign in `frame`."
+    },
+    "sign_main": {
+      "type": "choice",
+      "instructions": "What is the most prominent traffic sign in `frame`?",
+      "criteria": {
+        "speed_limit": "Circular sign with a number.",
+        "give_way": "Inverted white triangle with red border.",
+        "stop": "Red octagon.",
+        "no_entry": "Red circle with a white bar.",
+        "warning": "Upright triangle with a symbol.",
+        "direction": "Rectangular green or blue sign with place names or arrows.",
+        "parking": "Blue square with a P.",
+        "pedestrian_crossing": "Blue square or triangle with a walking figure.",
+        "no_stopping": "Red circle with a diagonal cross or bar on blue: no stopping or no parking.",
+        "none": "No traffic sign visible."
+      }
+    },
+    "sign_main_box": {
+      "type": "box",
+      "instructions": "The most prominent traffic sign in `frame`."
+    },
+    "has_give_way": {
+      "type": "noul",
+      "instructions": "Is there a give-way (inverted triangle) sign in `frame`?"
+    },
+    "has_stop": {
+      "type": "noul",
+      "instructions": "Is there a stop sign in `frame`?"
+    },
+    "has_direction_sign": {
+      "type": "noul",
+      "instructions": "Is there a green or blue direction sign with place names or arrows in `frame`?"
+    },
+    "has_warning_sign": {
+      "type": "noul",
+      "instructions": "Is there an upright triangular warning sign in `frame`?"
+    },
+    "has_parking_sign": {
+      "type": "noul",
+      "instructions": "Is there a parking (P) sign in `frame`?"
+    },
+    "has_no_stopping": {
+      "type": "noul",
+      "instructions": "Is there a no-stopping or no-parking sign (red circle on blue with a cross or bar) in `frame`?"
+    },
+    "has_speed_camera": {
+      "type": "noul",
+      "instructions": "Is there a speed camera in `frame`?",
+      "criteria": {
+        "true": "A dark rectangular radar pillar at the roadside (Abu Dhabi style), a camera box on a pole or gantry, or a sign warning of a speed camera.",
+        "false": "No camera: gantries, lamp posts, signs without a camera symbol, CCTV at a car park do not count."
+      }
+    },
+    "sign_colour": {
+      "type": "choice",
+      "instructions": "What colour is the most prominent direction sign in `frame`?",
+      "criteria": {
+        "blue": "Blue background (regular direction sign).",
+        "green": "Green background (highway direction sign).",
+        "brown": "Brown background (tourist destinations).",
+        "white": "White background.",
+        "none": "No direction sign."
+      }
+    },
+    "direction_sign_box": {
+      "type": "box",
+      "instructions": "The most prominent direction sign (place names or arrows) in `frame`."
+    },
+    "roundabout": {
+      "type": "noul",
+      "instructions": "Is there a roundabout ahead in `frame` (circular island or a roundabout sign)?"
+    },
+    "ped_crossing": {
+      "type": "noul",
+      "instructions": "Is there a zebra pedestrian crossing on the road ahead in `frame`?"
+    },
+    "traffic_light": {
+      "type": "choice",
+      "instructions": "What is the state of the traffic light facing the camera in `frame`?",
+      "criteria": {
+        "none": "No traffic light facing the camera.",
+        "red": "Red.",
+        "amber": "Amber.",
+        "green": "Green."
+      }
+    },
+    "traffic_density": {
+      "type": "score",
+      "instructions": "How dense is the traffic ahead of the camera in `frame`?",
+      "criteria": [
+        "No vehicles ahead.",
+        "A few vehicles, free flow.",
+        "Many vehicles, slowed.",
+        "Queued or stopped traffic."
+      ]
+    },
+    "vehicle_ahead": {
+      "type": "noul",
+      "instructions": "Is there a vehicle in the camera's own lane within about 50 m in `frame`?"
+    },
+    "vehicle_ahead_box": {
+      "type": "box",
+      "instructions": "The nearest vehicle in the camera's own lane in `frame`."
+    },
+    "pedestrians": {
+      "type": "noul",
+      "instructions": "Are there pedestrians on or next to the road in `frame`?"
+    },
+    "works_or_cones": {
+      "type": "noul",
+      "instructions": "Are there road works, cones or a closed lane in `frame`?",
+      "criteria": {
+        "true": "Temporary cones, barriers or signs that close or narrow a lane.",
+        "false": "Permanent bollards, kerbs, parking barriers and fences do not count."
+      }
+    },
+    "daylight": {
+      "type": "choice",
+      "instructions": "What is the light in `frame`?",
+      "criteria": {
+        "day": "Daylight.",
+        "dusk": "Dawn or dusk.",
+        "night": "Night."
+      }
+    },
+    "weather": {
+      "type": "choice",
+      "instructions": "What is the weather in `frame`?",
+      "criteria": {
+        "clear": "Clear sky.",
+        "hazy": "Haze or dust, washed-out sky.",
+        "overcast": "Clouds.",
+        "rain": "Rain or wet road."
+      }
+    },
+    "visibility": {
+      "type": "score",
+      "instructions": "How far can the road ahead be seen in `frame`?",
+      "criteria": [
+        "Under 50 m.",
+        "50 to 200 m.",
+        "Beyond 200 m."
+      ]
+    },
+    "environment": {
+      "type": "choice",
+      "instructions": "What surrounds the road in `frame`?",
+      "criteria": {
+        "open_highway": "Open land, highway, few buildings.",
+        "commercial": "Large commercial buildings or a mall.",
+        "residential": "Houses or apartment blocks.",
+        "parking": "Car park.",
+        "waterfront": "Water or marina visible."
+      }
+    }
+  }
+}

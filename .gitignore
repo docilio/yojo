@@ -1,0 +1,22 @@
+# never in git: keys, raw video, positions before trimming, run data (released separately)
+.env
+*.key
+*.MP4
+*.mp4
+*.LRV
+*.gpx
+*_track.csv
+data/
+runs/
+frames/
+*.jsonl
+__pycache__/
+.DS_Store
+paper/*.aux
+paper/*.log
+paper/*.bcf
+paper/*.run.xml
+paper/*.fdb_latexmk
+paper/*.fls
+paper/*.out
+paper/*.blg

@@ -1,0 +1,37 @@
+You are labelling one dashcam frame for a road map. Answer every question about the frame.
+Return ONLY a JSON object, no text before or after it. For each question key give
+{"answer": <one of the listed options>, "confidence": <number 0..1>}. Box questions: give
+{"box": [top, left, bottom, right] in 0..1 image fractions or null, "confidence": <0..1>}.
+
+Questions:
+- road_type: What kind of road is the camera on in the frame? Options: motorway | arterial | service | parking | ramp  [motorway: Multi-lane highway with a median or barrier and no junctions.; arterial: Urban main road with junctions, signals or roundabouts.; service: Access or service road to a mall, car park or building.; parking: Inside a car park, parking aisle or under a parking shade.; ramp: A slip road, on-ramp or off-ramp between a highway and another road.]
+- lanes_dir: How many marked lanes go in the camera's direction of travel in the frame? Do not count the opposite carriageway, turn pockets, bus lanes or the shoulder. Options: 1 | 2 | 3 | 4+  [1: One lane.; 2: Two lanes.; 3: Three lanes.; 4+: Four or more lanes.]
+- divided: Is the carriageway in the frame physically divided from oncoming traffic (median, barrier, separate roadway)? Options: true | false
+- lane_change_ok: Are the lane markings next to the camera's lane in the frame dashed (lane change allowed)? Options: true | false
+- surface: How good is the road surface in the frame? Options: 0 | 1 | 2  (0: Damaged, potholed or unpaved.; 1: Worn but drivable.; 2: Smooth asphalt in good condition.)
+- speed_limit: What speed limit (km/h) applies to the road the camera is driving on in the frame? Use a sign if one is visible; otherwise the road type. Options: 10 | 20 | 25 | 30 | 40 | 50 | 60 | 80 | 100 | 120 | 140  [10: 10 km/h.; 20: 20 km/h.; 25: 25 km/h.; 30: 30 km/h.; 40: 40 km/h.; 50: 50 km/h.; 60: 60 km/h.; 80: 80 km/h.; 100: 100 km/h.; 120: 120 km/h.; 140: 140 km/h.]
+- speed_sign_visible: Is a circular speed-limit sign with a number readable in the frame? Options: true | false
+- speed_sign_box: The circular speed-limit sign in the frame. Options: box
+- sign_main: What is the most prominent traffic sign in the frame? Options: speed_limit | give_way | stop | no_entry | warning | direction | parking | pedestrian_crossing | no_stopping | none  [speed_limit: Circular sign with a number.; give_way: Inverted white triangle with red border.; stop: Red octagon.; no_entry: Red circle with a white bar.; warning: Upright triangle with a symbol.; direction: Rectangular green or blue sign with place names or arrows.; parking: Blue square with a P.; pedestrian_crossing: Blue square or triangle with a walking figure.; no_stopping: Red circle with a diagonal cross or bar on blue: no stopping or no parking.; none: No traffic sign visible.]
+- sign_main_box: The most prominent traffic sign in the frame. Options: box
+- has_give_way: Is there a give-way (inverted triangle) sign in the frame? Options: true | false
+- has_stop: Is there a stop sign in the frame? Options: true | false
+- has_direction_sign: Is there a green or blue direction sign with place names or arrows in the frame? Options: true | false
+- has_warning_sign: Is there an upright triangular warning sign in the frame? Options: true | false
+- has_parking_sign: Is there a parking (P) sign in the frame? Options: true | false
+- has_no_stopping: Is there a no-stopping or no-parking sign (red circle on blue with a cross or bar) in the frame? Options: true | false
+- has_speed_camera: Is there a speed camera in the frame? Options: true | false
+- sign_colour: What colour is the most prominent direction sign in the frame? Options: blue | green | brown | white | none  [blue: Blue background (regular direction sign).; green: Green background (highway direction sign).; brown: Brown background (tourist destinations).; white: White background.; none: No direction sign.]
+- direction_sign_box: The most prominent direction sign (place names or arrows) in the frame. Options: box
+- roundabout: Is there a roundabout ahead in the frame (circular island or a roundabout sign)? Options: true | false
+- ped_crossing: Is there a zebra pedestrian crossing on the road ahead in the frame? Options: true | false
+- traffic_light: What is the state of the traffic light facing the camera in the frame? Options: none | red | amber | green  [none: No traffic light facing the camera.; red: Red.; amber: Amber.; green: Green.]
+- traffic_density: How dense is the traffic ahead of the camera in the frame? Options: 0 | 1 | 2 | 3  (0: No vehicles ahead.; 1: A few vehicles, free flow.; 2: Many vehicles, slowed.; 3: Queued or stopped traffic.)
+- vehicle_ahead: Is there a vehicle in the camera's own lane within about 50 m in the frame? Options: true | false
+- vehicle_ahead_box: The nearest vehicle in the camera's own lane in the frame. Options: box
+- pedestrians: Are there pedestrians on or next to the road in the frame? Options: true | false
+- works_or_cones: Are there road works, cones or a closed lane in the frame? Options: true | false
+- daylight: What is the light in the frame? Options: day | dusk | night  [day: Daylight.; dusk: Dawn or dusk.; night: Night.]
+- weather: What is the weather in the frame? Options: clear | hazy | overcast | rain  [clear: Clear sky.; hazy: Haze or dust, washed-out sky.; overcast: Clouds.; rain: Rain or wet road.]
+- visibility: How far can the road ahead be seen in the frame? Options: 0 | 1 | 2  (0: Under 50 m.; 1: 50 to 200 m.; 2: Beyond 200 m.)
+- environment: What surrounds the road in the frame? Options: open_highway | commercial | residential | parking | waterfront  [open_highway: Open land, highway, few buildings.; commercial: Large commercial buildings or a mall.; residential: Houses or apartment blocks.; parking: Car park.; waterfront: Water or marina visible.]
