@@ -9,7 +9,8 @@ and compare per way:
                and, where a speed sign was read on that way, the OCR value
   lanes        OSM `lanes` (both directions on two-way ways)  vs  typed lanes in the direction of travel
 Outputs (in --out):
-  ways.csv          one row per OSM way driven: name, class, length, frames, OSM tags, typed answers, agreement
+  ways.csv          one row per OSM way driven: name, class, metres driven on it (GPS, driven_m), frames, OSM tags,
+                    typed answers, agreement
   frames_matched.csv every frame with its matched way
   summary.json      coverage: share of driven ways / metres with a tag in OSM; agreement where OSM has the tag;
                     how much of the missing tags the video fills at high confidence
@@ -35,6 +36,23 @@ def first(x):
             for v in g:
                 if v: return v
     return x
+
+
+def driven_metres(df, max_gap_s=10.0):
+    """Metres driven on each way: GPS distance between consecutive matched frames of the same chapter, split in half
+    where the way changes; steps over a gap longer than max_gap_s (frames off the graph) are not counted."""
+    out = {}
+    d = df.assign(_ch=df.frame.astype(str).str.split("_").str[0]).sort_values(["_ch", "t_s"])
+    for _, g in d.groupby("_ch"):
+        la, lo, t, w = (np.radians(g.lat.values), np.radians(g.lon.values), g.t_s.values.astype(float), g.way.values)
+        for i in range(len(g) - 1):
+            if t[i + 1] - t[i] > max_gap_s: continue
+            h = np.sin((la[i + 1] - la[i]) / 2) ** 2 + np.cos(la[i]) * np.cos(la[i + 1]) * np.sin((lo[i + 1] - lo[i]) / 2) ** 2
+            m = 2 * 6371000 * np.arcsin(np.sqrt(h))
+            if w[i] == w[i + 1]: out[w[i]] = out.get(w[i], 0.0) + m
+            else:
+                out[w[i]] = out.get(w[i], 0.0) + m / 2; out[w[i + 1]] = out.get(w[i + 1], 0.0) + m / 2
+    return out
 
 
 def num(x):
@@ -144,7 +162,7 @@ def main():
         o["num"] = o.text.fillna("").str.extract(r"(\d{2,3})")[0].replace({"10": "100", "08": "80", "14": "140", "09": "60"})
         ocr = o.dropna(subset=["num"])[["frame", "num"]]
     df.to_csv(out / "frames_matched.csv", index=False)
-    rows = []
+    rows = []; drv = driven_metres(df)
     for way, g in df.groupby("way"):
         if len(g) < a.min_frames: continue
         # evidence: frames on which a readable speed sign is seen; elsewhere the typed limit is a prior from the scene
@@ -155,7 +173,7 @@ def main():
         osm_l = g["lanes"].iloc[0]; one = str(g["oneway"].iloc[0]).lower() in ("true", "1", "yes")
         osm_ldir = None if osm_l is None or (isinstance(osm_l, float) and math.isnan(osm_l)) else (int(osm_l) if one else max(1, int(osm_l) // 2))
         tl_l = g["lanes_dir"].astype(str); lmode = tl_l.mode().iloc[0]
-        rows.append(dict(way=way, name=g["name"].iloc[0], highway=g["highway"].iloc[0], oneway=one, length_m=round(float(g["length"].iloc[0])),
+        rows.append(dict(way=way, name=g["name"].iloc[0], highway=g["highway"].iloc[0], oneway=one, driven_m=round(drv.get(way, 0.0)),
                          frames=len(g), sign_frames=len(sg), gps_speed_med=round(float(g.speed_kmh.median())), gps_speed_max=round(float(g.speed_kmh.max())),
                          osm_maxspeed=g["maxspeed"].iloc[0], typed_limit=mode, typed_share=round(share, 2), typed_conf=round(conf, 2),
                          ocr_limit=(",".join(sorted(set(ocr[ocr.frame.isin(g.frame)].num))) if ocr is not None else ""),
@@ -166,13 +184,13 @@ def main():
         return "filled" if r.typed_conf >= a.conf else "missing"
     W["speed_status"] = W.apply(status, axis=1)
     W.to_csv(out / "ways.csv", index=False)
-    has = W.osm_maxspeed.notna(); m_has = W.loc[has, "length_m"].sum(); m_all = W.length_m.sum()
+    has = W.osm_maxspeed.notna(); m_has = W.loc[has, "driven_m"].sum(); m_all = W.driven_m.sum()
     S = dict(frames_matched=int(len(df)), ways=int(len(W)), metres=int(m_all),
              ways_with_osm_maxspeed=int(has.sum()), share_metres_with_osm_maxspeed=round(float(m_has / max(m_all, 1)), 3),
              agree_where_osm_has_tag=f"{int((W.speed_status=='agree').sum())}/{int(has.sum())}",
              agree_high_conf=f"{int(((W.speed_status=='agree')&(W.typed_conf>=a.conf)).sum())}/{int((has&(W.typed_conf>=a.conf)).sum())}",
              missing_ways=int((~has).sum()), filled_at_conf=int((W.speed_status == 'filled').sum()),
-             metres_filled=int(W.loc[W.speed_status == 'filled', 'length_m'].sum()),
+             metres_filled=int(W.loc[W.speed_status == 'filled', 'driven_m'].sum()),
              ways_with_ocr_reading=int((W.ocr_limit != "").sum()),
              lanes_ways_with_osm=int(W.osm_lanes_dir.notna().sum()),
              lanes_agree=f"{int(sum(1 for r in W.itertuples() if r.osm_lanes_dir == r.osm_lanes_dir and r.osm_lanes_dir is not None and str(min(int(r.osm_lanes_dir),4)).replace('4','4+') == r.typed_lanes_dir))}/{int(W.osm_lanes_dir.notna().sum())}",

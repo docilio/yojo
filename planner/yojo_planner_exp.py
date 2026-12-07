@@ -29,7 +29,7 @@ def ids(o):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--map", type=int, default=1); ap.add_argument("--graphml", required=True); ap.add_argument("--graph", required=True)
-    ap.add_argument("--baseline", required=True); ap.add_argument("--corrections", required=True); ap.add_argument("--out", default="out")
+    ap.add_argument("--baseline", help="routing-service static durations (not redistributed: Google Maps Platform terms); without it the service comparison is skipped"); ap.add_argument("--corrections", required=True); ap.add_argument("--out", default="out")
     ap.add_argument("--n-random", type=int, default=300); ap.add_argument("--n-forced", type=int, default=150); ap.add_argument("--seed", type=int, default=3)
     a = ap.parse_args()
     corr = pd.read_csv(a.corrections); C = {int(r.way): (float(r.old), float(r.new)) for r in corr.itertuples()}
@@ -37,7 +37,10 @@ def main():
     for u, v, k, d in R.edges(keys=True, data=True):
         d["L"] = float(d.get("length", 0)); d["tt"] = float(d.get("travel_time", 0)); d["ways"] = ids(d.get("osmid"))
     g = pd.read_csv(a.graph, dtype={"raw_from": str, "raw_to": str})
-    base = pd.read_csv(a.baseline); base = base[base.submap == a.map].set_index(["edge_u", "edge_v"]).static_duration_s
+    if a.baseline:
+        base = pd.read_csv(a.baseline); base = base[base.submap == a.map].set_index(["edge_u", "edge_v"]).static_duration_s
+    else:
+        base = pd.Series(dtype=float); print("no --baseline: fallback times and routes only, no comparison with the service")
     rows = []
     for r in g.itertuples():
         try:
@@ -95,9 +98,10 @@ def main():
         err_b = (x.est_before - x.svc_before_route).abs() / x.svc_before_route; err_a = (x.est_after - x.svc_after_route).abs() / x.svc_after_route
         print(f"  {kind}: {len(x)} pairs; route uses a corrected edge in {int(x.uses.sum())}; route changes in {len(ch)} "
               f"({100*len(ch)/len(x):.1f}%); estimated trip time change median {100*((x.est_after-x.est_before)/x.est_before).median():+.1f}% "
-              f"(on changed routes {100*((ch.est_after-ch.est_before)/ch.est_before).median() if len(ch) else float('nan'):+.1f}%); "
-              f"estimate error vs service static, median {100*err_b.median():.1f}% before, {100*err_a.median():.1f}% after; "
-              f"service static time of the chosen route, changed routes: {ch.svc_before_route.sum()/60:.1f} -> {ch.svc_after_route.sum()/60:.1f} min in total")
+              f"(on changed routes {100*((ch.est_after-ch.est_before)/ch.est_before).median() if len(ch) else float('nan'):+.1f}%)"
+              + (f"; estimate error vs service static, median {100*err_b.median():.1f}% before, {100*err_a.median():.1f}% after; "
+                 f"service static time of the chosen route, changed routes: {ch.svc_before_route.sum()/60:.1f} -> {ch.svc_after_route.sum()/60:.1f} min in total"
+                 if len(base) else ""))
 
 
 if __name__ == "__main__":

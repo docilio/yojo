@@ -120,9 +120,11 @@ def osm():
         w = Path(DRIVES[d]["osm"]) / "ways.csv"
         if not w.exists(): continue
         W = pd.read_csv(w); s = W[(W.sign_frames > 0) & W.osm_maxspeed.notna()]
+        if "driven_m" not in W:   # ways.csv from yojo_osm.py before the fix held one edge's length, not the metres driven
+            sys.exit(f"{w}: rerun yojo_osm.py (driven_m missing)")
         rows.append(dict(drive=d, ways=len(W), tagged=int(W.osm_maxspeed.notna().sum()), tagged_sign=len(s),
-                         agree=int((s.speed_status == "agree").sum()), km_agree=round(s[s.speed_status == "agree"].length_m.sum() / 1000, 1),
-                         km_tagged_sign=round(s.length_m.sum() / 1000, 1)))
+                         agree=int((s.speed_status == "agree").sum()), km_agree=round(s[s.speed_status == "agree"].driven_m.sum() / 1000, 1),
+                         km_tagged_sign=round(s.driven_m.sum() / 1000, 1)))
     R = pd.DataFrame(rows); print("\n[against OpenStreetMap]\n", R.to_string(index=False)); R.to_csv(OUT / "osm.csv", index=False)
 
 
