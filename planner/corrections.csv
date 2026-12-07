@@ -1,0 +1,14 @@
+way,drive,old,new,note
+1327635351,C,60,80,"secondary street signed 80 (typed 1.00, OCR 80)"
+435151356,C,60,80,"secondary street signed 80 (typed 1.00, OCR 80)"
+435153951,C,60,80,secondary street signed 80 (typed 0.99)
+435154728,C,60,80,"secondary street signed 80 (typed 1.00, OCR 80); already 80 in the fresh download"
+629222432,C,60,80,"secondary street signed 80 (typed 0.96, OCR 80)"
+236239240,C,40,30,car-park approach signed 30 (OCR)
+636116767,D,60,80,"secondary road signed 80 (typed 1.00, OCR 80; again on F)"
+94329363,D,40,80,tertiary road signed 80 (OCR 80; again on F)
+1447999319,E,40,60,"tertiary street signed 60 (typed 0.97, OCR 60)"
+24297269,E,40,60,"tertiary street signed 60 (typed 0.97, OCR 60)"
+24297281,E,40,60,tertiary street signed 60 (same street)
+24297321,E,40,60,"tertiary street signed 60 (typed 0.93, OCR 60)"
+224325567,E,30,40,street tagged 30 signed 40 (OCR 40)

@@ -1,0 +1,745 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{multirow}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds}
+\usepackage[hidelinks]{hyperref}
+\usepackage[sorting=none]{biblatex}
+\addbibresource{jev_video.bib}
+\graphicspath{{figs/}}
+\captionsetup{font=small,labelfont=bf}
+\renewcommand{\topfraction}{0.95}\renewcommand{\bottomfraction}{0.9}\renewcommand{\textfraction}{0.05}\renewcommand{\floatpagefraction}{0.8}\setcounter{topnumber}{3}\setcounter{totalnumber}{4}
+
+% ---------------------------------------------------------------------------
+% arXiv version v04 (cs.CV, cross-list cs.RO), 15-20 pages. Both videos cited as YouTube
+% sources with placeholder entries yt_driveA / yt_driveB in the .bib (fill in the URLs and
+% upload dates). Figures in figs/: timeline_driveA.png, timeline_driveB.png, samples_driveA.png,
+% samples_driveB.jpg, annotated_driveA.png, annotated_driveB.png, events_driveB.png,
+% dest_heatmap_driveB.png, destinations.png, speed_calibration.png, consistency_vs_conf.png,
+% speed_timeline.png, latency_cost.png, latency_hist.png
+% ---------------------------------------------------------------------------
+\usepackage{xcolor}
+\usepackage{url}
+\newcommand{\pending}[1]{\textcolor{red!70!black}{[#1]}}
+
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={YoJo: Low-Cost Verification and Correction of Road Map Attributes from Driving Video},pdfauthor={Tiago Caldeira, Majid Khonji, Jorge Dias, Pedro U. Lima}}
+
+\title{YoJo: Low-Cost Verification and Correction of Road Map Attributes from Driving Video}
+\author{Tiago Caldeira$^{1}$, Majid Khonji$^{2}$, Jorge Dias$^{2}$, Pedro U. Lima$^{1}$\\[4pt]
+\small $^1$Institute for Systems and Robotics, Instituto Superior T\'{e}cnico, University of Lisbon, Portugal\\
+\small $^2$Khalifa University, Abu Dhabi, UAE\\
+\small \texttt{\{tiago.caldeira, pedro.lima\}@tecnico.ulisboa.pt}\\
+\small \texttt{\{majid.khonji, jorge.dias\}@ku.ac.ae}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Open road maps often lack the attributes that drivers and route planners rely on, such as the speed limit, or carry values that are out of date. A wrong limit misleads the speed warning of a navigation app and the free-flow travel time of an autonomous vehicle's planner alike. We present YoJo (You Only Jev Once), a low-cost and simple method that verifies and corrects these attributes from driving video with Jev, a typed decision model: it is asked a fixed set of questions with declared options and returns a probability for every option, so one call per frame answers every question. It needs a camera, a phone GPS and no training: adapting it to a new city means editing a list of questions. OCR acts as a second reader of signs, and a cascade uses the confidence to accept a reading, pass it to OCR or return unknown. Each reading is placed on an OpenStreetMap way, and where a confident reading, OCR and the driven speed agree against the map, the method proposes a correction that a person confirms before the map is edited. On four own drives in Abu Dhabi, by day and night, all 33 speed-limit readings above 0.6 confidence are correct against signs labelled by hand, and above 0.9 confidence the reading agrees with an independent OCR reader on 23 of 24 readable signs. The comparison with the map found wrong speed limits on three drives, among them a street signed 80\,km/h that the map tagged 60, and all were confirmed and corrected. Two public driving videos serve as an additional check. The API fees of the model are 0.00014\,USD per frame. Code and the own drives will be released to reproduce every result.
+\end{abstract}
+
+\section{Introduction}
+
+Route-level decision making on a road network depends on attributes that the map often lacks. A planner that weights roads by speed limit, capacity or road class needs those attributes on every edge, but open maps carry them unevenly. On the OpenStreetMap (OSM) extracts we use, about 1,190\,km of drivable road, the speed limit is tagged on 48\,\% of the road length and the lane count on 41\,\% (Section~\ref{s:setting}). Missing values are only half of the problem. A value that is present can be out of date, and nothing in the map says so.
+
+These tags reach both kinds of driver. For a human driver, the speed-limit warning of a navigation app and its arrival time come from the map. For an autonomous vehicle, the limit is a legal bound on its speed, and its route planner derives free-flow travel times from the tagged limits wherever traffic data are missing. A street signed 80\,km/h that the map tags 60, which one of our drives found, misleads both.
+
+Cars already read signs. Since 7 July 2024, every new vehicle sold in the European Union must carry Intelligent Speed Assistance~\cite{eu2019gsr,ec2024gsr}, and the systems on the market mostly combine camera sign recognition with the speed limits of a navigation map~\cite{bmv2024isa}. Camera-only systems have been certified~\cite{mobileye2023isa}, and the readings of cars equipped with them feed proprietary maps built from the crowd~\cite{mobileye2021rem}. Sign recognition in the car is therefore mature, but its readings stay inside the vehicle or the supplier's map: they do not correct the open map that navigation apps and research planners read, and they need the carmaker's platform. Outside such platforms, keeping the open tags current takes survey vehicles, detectors trained per sign class and country, or volunteer mappers. A method that any car with a camera can run, at a cost per kilometre small enough to repeat after every change of the road, would let a shared map be verified continuously.
+
+Driving video is the cheapest source for both missing and outdated values. Every vehicle can carry a camera, and one drive sees every sign and lane marking on its route. The image models that can read such video have also changed. A \emph{typed decision model} answers a fixed set of questions about an image, each with declared options (yes/no, one of several named values, or a box), and returns a probability for every option in one forward pass~\cite{typesafe2026jev}. Its output is bounded by construction, which matters when it feeds a planner, and its probability is a confidence that can be used, logged and audited. On text, that confidence is informative enough for an automatic rule to accept a verdict when the confidence is high and to pass it to a stronger judge when it is low~\cite{li2026jevjudge}. We ask whether the same holds for driving video, and whether it can keep the speed limits of a shared map correct at low cost and with little engineering: no training, one call per frame, and a question set that is edited, not retrained, for a new city.
+
+We consider two scenarios. In the first, only video is available, as for most dashcam footage, and the answers describe the road the camera sees but not where it is. In the second, a phone GPS track accompanies the video, so every answer has a position and a speed, can be assigned to a map way, and can be compared with the map.
+
+The paper makes three contributions and reports two exploratory results.
+
+\textbf{C1, confidence-gated reading.} YoJo asks a typed model a question set in one call per frame, at the rate of the shortest event that matters, and uses the confidence to decide. A cascade accepts confident answers, sends the others to OCR as a second reader, and returns unknown otherwise. The question set has a generic part of 31 questions and a location-specific part, 15 questions here, adapted to the area studied (Section~\ref{s:method}).
+
+\textbf{C2, map verification and correction with a person in the loop.} With a GPS track, each reading is placed on a map way and a limit read from a sign is carried forward to the next sign. Where a confident reading, OCR and the driven speed agree against the map, the method proposes a correction, and a person confirms each proposal from its frame before the map is edited (Section~\ref{ss:gps-method}). On the own drives, every such proposal was a real map error, and the errors were corrected (Section~\ref{ss:driveC-osm}).
+
+\textbf{C3, an evaluation in both scenarios.} We evaluate the method in Abu Dhabi on four own drives by day and night, including the same route driven by day and by night, and use two public driving videos as an additional check of the video-only scenario. We measure stability, agreement with OCR as a function of confidence, accuracy against signs labelled by hand, the effect of resolution, sampling and darkness, and the agreement with OSM (Sections~\ref{s:results} and~\ref{s:driveC}). The speed limit is the output validated quantitatively. The other questions are reported as exploratory.
+
+\textbf{Exploratory results.} The same drive also describes how each road is used, through the GPS speed, the vehicles in view and the density of critical events such as lights, crossings and works per kilometre (Section~\ref{ss:traffic}), on one car per road and without validation. Section~\ref{s:mdp} describes how the corrected limits would enter our hierarchical route planner~\cite{caldeira2027iv}, first through the free-flow travel times it derives from map speed limits, and measures what the corrections change for its routes on Yas Island.
+
+\section{Related Work}\label{s:background}
+
+
+\paragraph{Road attributes from imagery.} Lane and speed-limit inference from satellite imagery with graph neural networks~\cite{he2019roadtagger} reaches 77\,\% on lanes. Completion from the map graph alone~\cite{cirstea2020road} uses no imagery, and neither does a same-street rule that copies the tag of neighbouring segments of the same street, which in our tests on the extracts above recovered 90\,\% of held-out lane tags and 98\,\% of speed-limit tags. Street-level imagery is used for sign inventories in the mapping industry, usually with detectors trained per sign class and a human in the loop for the rarer signs. Mapillary, for example, shows its sign detections to OpenStreetMap mappers in the editor, and public datasets such as the Mapillary Traffic Sign Dataset~\cite{ertler2020mtsd} and GTSDB~\cite{houben2013gtsdb} are used to train such detectors. Reading signs from street-level imagery, matching them to the map and proposing edits that a person confirms is therefore an established workflow. What this paper changes is the instrument, a typed model with a probability for every option and no training per sign class. A detector trained on these datasets, followed by OCR, is the natural baseline; it is not run here (Section~\ref{s:discussion}).
+
+\paragraph{Classical detection.} Circular signs are detected by colour segmentation and the Hough transform and then classified with a small network. Lane markings are found by edge detection and line fitting. Vehicles, lights and stop signs are found by a detector trained on COCO, which has those classes and is the fair baseline for three of our questions. These modules are fast and run locally, and Section~\ref{ss:local} times them on the same frames.
+
+\paragraph{Language models for driving.} Reviews of large language models in the driving stack~\cite{cui2024llm4ad} cover scene description and decision support with free-text output. A typed model differs in its output. It cannot answer outside the declared options, so its answers feed a planner without parsing, and it returns a probability for every option, which the vendor describes as calibrated. The typed mode was evaluated on numeric decisions of the same planner in~\cite{caldeira2026intechopen}, namely route choice, map-attribute completion from tags and the validation of generated reward layers, where it did not improve on simple rules. This paper evaluates it on perception, where the information is in the pixels and not in the numbers.
+
+\paragraph{Typed decision models.} Since the release of Jev in September 2026, a literature on typed decision models has formed quickly. Deu{\ss}er et al.~\cite{deusser2026jev} evaluate it zero-shot on 37 text datasets, with one frozen template per dataset and a pinned version, which is the discipline we follow. Tang and Zheng~\cite{tang2026audit} review the first weeks of evidence and propose an evaluation checklist (calibration, option-order sensitivity, prompt injection), against which Section~\ref{s:discussion} checks this study. Applications on text report the pattern we find on images, where decisions that can be read off the input are reliable and derived ones are not~\cite{decidedontgenerate2026}. On images, typed choice has been evaluated on static classification benchmarks~\cite{pixels2026,visualjev2026}, the robustness of such models to image perturbation and in-image text has been benchmarked~\cite{decisionrobust2026}, and open typed models with an image path are ranked on public boards~\cite{jevbench2026,llm2jev2026}. None of this work addresses video, driving or classical detectors, and none measures agreement with an independent reader, or accuracy against hand labels, on real footage.
+
+\paragraph{Confidence routing.} Li et al.~\cite{li2026jevjudge} evaluate the same model family as a judge of text. It comes within three points of a reasoning judge wherever the verdict can be read off the text, at 0.36\,\% of the fee and a median latency of 0.15\,s, and falls behind where the verdict must be derived. Its confidence marks the boundary, and a cascade that accepts confident verdicts and escalates the rest matches the reasoning judge at 41\,\% of the fee. This paper asks the same question of images: where a verdict can be read off the frame, where it must be derived, and whether the confidence tells them apart.
+
+\section{Method: YoJo}\label{s:method}
+
+\begin{figure}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begingroup\hyphenpenalty=10000\exhyphenpenalty=10000
+\begin{tikzpicture}[font=\sffamily\footnotesize,
+  box/.style={draw=black!70, rounded corners=2pt, align=center, inner sep=3pt, minimum height=11mm, text width=31mm, fill=white},
+  key/.style={box, fill=black!80, text=white, draw=black!80},
+  res/.style={box, fill=orange!12, draw=orange!70!black},
+  arr/.style={-{Latex[length=2mm]}, semithick, black!70},
+  lane/.style={draw=black!25, rounded corners=4pt, inner xsep=6pt, inner ysep=10pt},
+  lanelabel/.style={font=\sffamily\scriptsize\bfseries, text=black!60, anchor=north west, inner sep=3pt}]
+% every drive
+\node[box] (vid) at (0,0) {driving video\\1--30 fps};
+\node[box] (fr)  at (3.8,0) {frames\\$\leq$1568 px, masked};
+\node[key] (jev) at (7.6,0) {typed model\\46 questions, 5 boxes\\one call per frame};
+\node[box] (led) at (11.4,0) {ledger: image and\\question hashes, answers,\\latency, tokens};
+\node[box] (yolo) at (3.8,-1.9) {local detector\\vehicles, people, lights};
+\node[box] (sm)  at (7.6,-1.9) {labels and events\\smoothed 1--2 s};
+\node[box] (ocr) at (11.4,-1.9) {OCR on sign crops\\second reader};
+\draw[arr] (vid) -- (fr); \draw[arr] (fr) -- (jev); \draw[arr] (jev) -- (led);
+\draw[arr] (jev) -- (sm); \draw[arr] (fr) -- (yolo); \draw[arr] (sm) -- (ocr);
+% scenario 1
+\node[res, text width=68mm] (s1) at (9.5,-4.0) {labels per frame, events and sign readings with confidence\\cascade: typed value if \mbox{$p \geq 0.9$}, else OCR, else unknown};
+\draw[arr] (sm.south) -- (sm.south |- s1.north);
+\draw[arr] (ocr.south) -- (ocr.south |- s1.north);
+% scenario 2
+\node[box] (gps)  at (0,-6.5) {phone GPS, 1 Hz\\position, speed};
+\node[box] (sync) at (3.8,-6.5) {sync on stops\\about $\pm$1 s};
+\node[box] (mm)   at (7.6,-6.5) {map matching\\OSM way, heading};
+\node[box, text width=34mm] (ev)   at (11.4,-6.5) {per-way evidence: signs,\\carry-forward, driven\\speed, vehicles};
+\node[res, text width=50mm] (osm) at (5.2,-8.6) {map: fill, confirm or correct\\human in the loop confirms edits};
+\node[res, text width=50mm] (mdp) at (11.4,-8.6) {MDP layers $R_{\text{speed}}, R_{\text{infra}}$,\\$R_{\text{traffic}}, R_{\text{demand}}$, with confidence};
+\draw[arr] (gps) -- (sync); \draw[arr] (sync) -- (mm); \draw[arr] (mm) -- (ev);
+\draw[arr] (ocr.south -| ev.north) ++(0,-2.75) -- (ev.north);
+\draw[arr] (yolo.south) -- ++(0,-3.2) -| ([xshift=-9mm]ev.north);
+\draw[arr] (ev.south) -- (mdp.north);
+\draw[arr] (ev.south west) -- (osm.north east);
+\begin{scope}[on background layer]
+\node[lane, fit=(vid)(led)(yolo)(ocr)(ev.east |- led.center)] (L0) {};
+\node[lane, fill=blue!4, fit=(s1)(vid.west |- s1.center)(ev.east |- s1.center)] (L1) {};
+\node[lane, fill=green!5, fit=(gps)(ev)(osm)(mdp)(ev.east |- mdp.center)] (L2) {};
+\end{scope}
+\node[lanelabel] at (L0.north west) {every drive};
+\node[lanelabel] at (L1.north west) {scenario 1: video only};
+\node[lanelabel] at (L2.north west) {scenario 2: video + GPS};
+\end{tikzpicture}\endgroup}
+\caption{YoJo. Every frame is asked all questions in one typed call, and every call is ledgered. OCR reads the sign crops as a second reader, and a local detector counts vehicles and can decide which frames are asked. With video only, the result is labels and sign readings with their confidence. With a phone GPS, every answer is placed on an OSM way, where it fills, confirms or corrects the map and becomes a layer of the route-planning MDP.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Typed questions}\label{ss:questions}
+
+A request carries one frame, or two frames with the time between them, and a map of questions, each with a type. A \textit{noul} question (the name of the model's yes/no type, kept here as in the call logs) returns $p(\text{yes})$. A \textit{choice} question has named options, each with a one-line description, and returns a distribution. A \textit{score} question has ordered levels and returns a distribution and its expectation. A \textit{box} question returns the four normalised edges of a target and a confidence. All questions of a request are answered in one call, and the model returns no text.
+
+\begin{table}[t]
+\centering
+\caption{Question set: 31 generic questions that apply to any road network, and 15 location-specific questions adapted to the area studied, here Yas Island. Five questions are boxes.}
+\label{tab:questions}
+\small
+\begin{tabular}{@{}llp{9.6cm}@{}}
+\toprule
+\textbf{Group} & \textbf{n} & \textbf{Questions (type)} \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Generic}} \\
+Road, lanes & 5 & road type (choice: motorway, arterial, service, parking, ramp); lanes per direction (choice: 1, 2, 3, 4+); divided (yes/no); dashed marking (yes/no); surface (score) \\
+Speed, signs & 12 & speed limit (choice); sign readable (yes/no); speed-sign box; main sign (choice, 10 options); main-sign box; give way, stop, direction, warning, parking, no stopping, speed camera (yes/no each) \\
+Junctions & 4 & direction-sign colour (choice); direction-sign box; roundabout, pedestrian crossing (yes/no) \\
+Traffic & 6 & traffic light (choice: none, red, amber, green); density (score); vehicle ahead (yes/no); vehicle box; pedestrians, works or cones (yes/no) \\
+Conditions & 4 & daylight (choice); weather (choice); visibility (score); surroundings (choice) \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Location-specific (Yas Island)}} \\
+Destinations & 12 & 12 destinations named on a direction sign (yes/no each) \\
+Landmarks & 3 & landmark (choice, 8 options); mall name readable (yes/no); landmark box \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:questions} summarises the 46 questions, and Appendix~\ref{app:questions} lists them in full. The generic part asks what any route planner needs and any road shows, namely the road and its lanes, the signs and the limit, junctions, traffic and the conditions. It is adapted to a region only through its option values and descriptions, such as the speed limits in use or the look of a speed camera. The location-specific part asks about the destinations and landmarks of the area studied; it localises frames without GPS and tests a harder kind of question, whether a named place appears on a sign, but it has to be rewritten for each area.
+
+Two rules shaped the set~\cite{caldeira2026intechopen}. Questions are discrete, so that an answer can be checked; the three score questions (surface, traffic density and visibility) are kept for completeness and reported as unverifiable. Negatives are explicit. In its first wording the speed-camera question fired on 37 of the 389 frames of drive~A, and on 9 once gantries, lamp posts and car-park cameras were named as not cameras. The works question fell from 64 frames to 26 once permanent bollards and barriers were named as not works. These edits were made on the public drives, so the own drives of Section~\ref{s:driveC} are the first footage the set had not seen.
+
+\subsection{Labels, events and the second reader}\label{ss:labels}\label{ss:rules}\label{ss:ocr}\label{ss:ledger}\label{ss:metrics}
+
+The per-frame probabilities are averaged over one second, or two for road type, environment and landmark, before the argmax is taken, and an \emph{event} is an answer that holds for at least two consecutive smoothed frames. A box is drawn only when its confidence exceeds 0.5 and the matching yes/no question agrees. Without annotations, the labels are described by the number of argmax flips between frames and by the self-consistency curve, the probability that the argmax repeats on the next frame as a function of the confidence on the current one. This curve is the quantity a cascade threshold acts on when no second reader exists.
+
+The crops of speed-sign and direction-sign boxes are read by a local OCR engine (RapidOCR, used as shipped), after an 8\,\% margin and a threefold upscale. OCR is the independent reader. A crop is \emph{readable} when the engine returns text, and agreement is counted crop by crop between the typed answer and the text. Every call is written to an append-only ledger with the model identifier, the hashes of the image and of the question set, the latency and the token count. A changed question re-asks only the frames without an answer under its hash, and every figure and table can be regenerated without a new call.
+
+\subsection{Scenario 2: with a GPS track}\label{ss:gps-method}
+
+\textbf{Synchronisation.} The own recordings use an action camera without GNSS and a phone that logs position and Doppler speed at 1\,Hz. The two are aligned without a marker. A stopped car gives a still image, so the seconds in which the road does not move in the video are matched against the samples in which the GNSS speed is below 3\,km/h, and the offset that best aligns the two patterns is kept. Stops at lights and roundabouts fix the offset to about one second. When the two recordings are started together, the offset is set to zero and checked on the first stop.
+
+\textbf{Map matching.} Each moving frame is assigned to the nearest OSM way geometry within 20\,m whose direction agrees with the heading of travel. Ways are grouped by their OSM identifier, and footways, cycleways and other non-drivable ways are excluded. The OSM extract is downloaded for the bounds of the track, in tiles when an export limit applies, and the tiles are merged into one graph.
+
+\textbf{Evidence per way.} The speed limit of a way is taken from the frames on which a readable speed sign is in view, since elsewhere the typed limit is a prior from the scene. A limit holds from its sign until the next one, so a confident reading ($p \geq 0.6$ on a sign frame) is carried forward along the route until the next sign. The carried zone ends when the road class changes to or from a motorway, which is where an exit ramp leaves the road the sign was read on.
+
+\textbf{Human in the loop.} The comparison with the map does not edit it. A way is proposed for correction when its tag disagrees with a sign reading that meets three conditions. The typed reading is above 0.9 confidence, OCR reads the same value on the sign crop, and the speed at which the way was driven is consistent with the read value. Each proposal is presented to a person with its frame, the reading, the OSM tag and a link to the way, and the person decides whether the sign applies to that way, which takes seconds. Only confirmed proposals are edited, as survey edits, and the way is split at the sign when a zone starts in the middle of it. The person is not asked to find errors, which would require driving and watching the whole route, but to confirm the few that the method finds.
+
+\textbf{Traffic and critical events.} The GPS speed of the frames on a way gives how fast the way was driven, and a local YOLOv8n detector counts the vehicles, people and traffic lights in every frame, with the colour of a light taken from the hue inside its box. The typed events of Section~\ref{ss:labels} for works, pedestrians, crossings, lights, roundabouts and speed cameras give the density of critical events per kilometre.
+
+\section{Experimental Setting}\label{s:setting}\label{s:data}
+
+We evaluate the method in Abu Dhabi, where the authors' earlier route-planning work built multi-layer MDPs on OSM extracts of seven districts~\cite{caldeira2025iv,caldeira2027iv}. The city is mapped unevenly, it combines 140\,km/h motorways with dense districts and car parks, and Yas Island, where most drives take place, has a dense road network around venues that generate heavy traffic.
+
+\begin{table}[t]
+\centering
+\caption{Share of directed edges carrying the raw OpenStreetMap tag in each extract, before any default or completion. Edges are those of the drivable graph (a two-way street contributes two edges). Pooled shares are weighted by edges.}
+\label{tab:osm}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{District} & \textbf{edges} & \textbf{lanes} & \textbf{maxspeed} & \textbf{name} \\
+\midrule
+Jubail Island & 915 & 4\,\% & 2\,\% & 2\,\% \\
+Saadiyat Island & 3,323 & 13\,\% & 8\,\% & 13\,\% \\
+Fahid Island & 420 & 10\,\% & 86\,\% & 87\,\% \\
+Yas Island & 3,686 & 21\,\% & 43\,\% & 40\,\% \\
+Musaffah & 4,128 & 34\,\% & 45\,\% & 46\,\% \\
+Reem Island & 1,155 & 47\,\% & 64\,\% & 66\,\% \\
+Mina Port & 1,186 & 65\,\% & 70\,\% & 71\,\% \\
+\midrule
+all seven & 14,813 & 27\,\% & 38\,\% & 39\,\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:osm} shows how uneven the map is. The seven extracts hold about 1,190\,km of drivable road on 4,770 OSM ways. The \texttt{maxspeed} tag is present on 48\,\% of that length and the \texttt{lanes} tag on 41\,\%. Both are nearly complete on motorways, primary and secondary roads, while unclassified and residential roads, 59\,\% of the length, carry a speed limit on 29\,\% and a lane count on 11\,\% of it. By edge, over 14,813 directed edges, the shares are 38\,\% and 27\,\%, since the many short edges of minor roads are the ones left untagged. Jubail Island has a speed limit on 2\,\% of its edges, while Mina Port carries both tags on about two thirds. The speed-limit coverage follows the coverage of the street name, which suggests that tags were added street by street on named roads, while links, service roads and car-park accesses carry neither.
+
+
+\begin{table}[t]
+\centering
+\caption{The six drives, all in Abu Dhabi. Drives C to F were recorded for this work with a GoPro HERO12 and a phone GPS and carry the main results. Drives A and B are public videos, used as examples of other footage on which the video-only scenario was checked.}
+\label{tab:data}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}llllrrl@{}}
+\toprule
+\textbf{Drive} & \textbf{source} & \textbf{setting} & \textbf{resolution} & \textbf{min} & \textbf{frames} & \textbf{GPS} \\
+\midrule
+A & YouTube~\cite{yt_driveA} & highway to Yas Mall, day & $360 \times 640$ & 1.3 & 389 at 5\,fps & no \\
+B & YouTube~\cite{yt_driveB} & Yas Island tour, day & $640 \times 360$, 1080p & 24.8 & 1,486 at 1\,fps & no \\
+C & own & Yas Island, day & up to 1568 px & 10.4 & 1,252 at 2\,fps & 8.7\,km \\
+D & own & motorway and suburbs, day & $768 \times 432$ & 24.5 & 2,939 at 2\,fps & 36.8\,km \\
+E & own & city and motorway, night & $768 \times 432$ & 17.4 & 2,090 at 2\,fps & 16.7\,km \\
+F & own & route of D, night & $768 \times 432$ & 23.8 & 2,856 at 2\,fps & 37.0\,km \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Table~\ref{tab:data} describes the drives. The main results come from the own drives C to F. Drives A and B, two public videos at the low end of what a dashcam produces, are examples of other footage on which the method was checked; nothing in the method depends on them. They are not redistributed, corrections derived from them could not be contributed to OSM without the permission of their authors, and the edits of Section~\ref{ss:driveC-osm} come from the own drives. Drive B also exists at $1920 \times 1080$, which Section~\ref{ss:res} uses on two windows. Neither has GPS or annotations, so their sign readings are checked with OCR and their other answers are described with the consistency statistics of Section~\ref{ss:metrics}.
+
+Drives C to F were recorded for this work, drive F on the route of drive D at night. Drive C was extracted from the full-resolution video; drives D, E and F from the camera's low-resolution copy at $768 \times 432$, which is still above drive B's resolution, so the speed signs of the motorway can be compared with drive B's at 640 pixels. The phone track covers about 99\,\% of the frames of each drive. Drive C was asked a speed-limit question with options 40--140\,km/h; drives D, E and F with 10--140\,km/h, after drive C showed car-park signs of 20 and 30\,km/h that the earlier options could not express. Their call logs are therefore under two question hashes.
+
+
+
+\section{Scenario 1: Video Only}\label{s:results}
+
+The measurements of this section that need no ground truth, the stability of the labels, the effect of resolution, sampling and cost, are made on the two public videos, as examples of footage the method was checked on. The result that matters for maps, agreement with OCR as a function of the confidence, is repeated on the own drives in Section~\ref{ss:calibgps}, where the readings are also checked against hand labels.
+
+Drives A and B have no position, so their answers describe the road the camera sees. This section measures what can be measured without ground truth, namely how the labels follow the drives, how stable they are, how the sign readings compare with OCR, and what resolution, sampling and cost do.
+
+\subsection{Labels and their stability}\label{ss:consistency}\label{ss:labelB}
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{strip_B.png}
+\caption{Drive B, 1,486 frames at 1\,fps, video only. From the top: road type and lanes (smoothed argmax, opacity by confidence); the speed limit carried from the last confident sign (red), the per-frame reading (grey) and the frames on which a sign was read (diamonds); one row per event type, with traffic lights coloured by state; and the typed traffic density.}
+\label{fig:driveB}
+\end{figure}
+
+The labels follow the drives (Fig.~\ref{fig:driveB}). On drive A, after smoothing, the road type runs from motorway through ramps and service roads to the car park, the lane count steps down from four or more to one, and the expected limit falls from 110 to 45\,km/h on the road type alone. On drive B the smoothed road-type run list has 49 entries instead of 173, the first a 276-second motorway run. The events follow the tour, with 39 green and 31 red traffic-light events at the junctions, 76 direction signs, 38 works, 34 pedestrian crossings, 27 speed signs and 18 roundabouts. The scene answers that cannot be wrong for long agree with the footage, such as daylight on every frame of both drives.
+
+
+Smoothing over one second reduces the lane flips on drive A from 55 to 15 in 389 frames, nearly all of them between adjacent counts at real transitions. The probability that the next frame repeats the argmax rises with the confidence. For lanes on drive A it is 71\,\% below 0.5 confidence, 89\,\% between 0.5 and 0.7 and 99\,\% between 0.7 and 0.9, and for road type on drive B it rises from 45\,\% to 99\,\%. This measures stability and not correctness, since consecutive frames are nearly the same image. It does show that confident answers do not flip, which a planner needs from its inputs. The answers also do not depend on the rest of the request. The three speed-sign events of drive A appear at the same times and with the same peak probabilities whether the request carries 4, 29 or 30 questions. Boxes are reliable on large targets such as vehicles, buildings and gantries, and not on small ones. On drive B one speed-sign box lands on a radar pillar beside a 60\,km/h sign at 0.89 confidence, while the typed limit on the same frame is correct. A wrong box gives an unreadable crop, which is how the error surfaces in the cascade.
+
+\subsection{Speed signs: typed readings against OCR}\label{ss:signs}
+
+\begin{table}[t]
+\centering
+\caption{Drive B, the 27 speed-sign events against OCR, by the value on the sign.}
+\label{tab:speedevents}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\textbf{Sign (OCR)} & \textbf{events} & \textbf{typed limit agrees} \\
+\midrule
+60\,km/h & 15 & 15 \\
+40\,km/h & 3 & 3 \\
+80\,km/h & 3 & 2 \\
+140\,km/h & 2 & 0 (read as 100) \\
+double sign, or no reading & 4 & -- \\
+\midrule
+single readable value & 23 & 20 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A speed-sign event is a run of at least two frames on which a readable speed sign is in view; its typed limit is the mode of the per-frame answers and its OCR value the set of numbers read on its crops, with three recurrent OCR errors normalised (a cropped 140 read as 14, a mirrored 80 and a misread 60). Of the 27 events of drive B, 23 have a single OCR value, and the typed limit agrees on 20 (Table~\ref{tab:speedevents}). The agreement is carried by the island's common limit, 15 of 15 at 60\,km/h, and on the other values it is 5 of 8. These other values show that the model reads the sign and not only the road type, since a constant answer of 60 would also match the 60\,km/h signs.
+
+\begin{figure}[t]
+\centering\includegraphics[width=0.7\textwidth]{speed_calibration.png}
+\caption{Drive B, 93 speed-sign crops binned by the typed confidence in the limit. Left: share readable by OCR. Right: agreement between the typed limit and OCR on the readable crops.}
+\label{fig:calib}
+\end{figure}
+
+The confidence predicts when a second reader confirms the answer (Fig.~\ref{fig:calib}). Of the 93 speed-sign crops, 2 of 32 below 0.6 confidence are readable by OCR, against 30 of 31 above 0.9, and on readable crops above 0.9 the typed limit agrees with OCR on 30 of 30 (95\,\% interval 0.89--1.00), against 15 of 17 below. Readability depends on sign size and distance, which plausibly drive the typed confidence as well; what carries to a planner is that above 0.9 the typed limit is not contradicted by a second reader whenever one can read the sign. This supports a cascade that accepts the typed limit above 0.9, takes the OCR reading below it, and returns unknown otherwise. On drive B the cascade gives a value on 48 of the 93 crops (52\,\%), none of them a silent guess. Since the two 140\,km/h signs were misread at 0.91--0.96, OCR still runs on every sign crop, at the cost of an OCR call on a few percent of the frames.
+
+\subsection{Destinations, resolution and speed}\label{ss:dest}\label{ss:res}\label{ss:speed}
+
+Not every question behaves like the speed limit. The typed model asserts every destination name that OCR reads on a direction sign, but also many that no readable text supports, the known destinations of the area. Names that can be read off the frame are reliable and names that must be derived are filled in, so OCR confirms the names. Resolution helps where the information is small text. At 1080 pixels OCR reads more signs, one 140\,km/h sign is read correctly, and the unsupported destination assertions halve, while the scene answers do not change. Speed cannot be read from a pair of frames, so it is taken from GPS. Appendix~\ref{app:res} gives the details.
+
+\subsection{How often to ask, and at what cost}\label{ss:budget}\label{ss:local}\label{ss:cost}
+
+Latency barely depends on the number of questions, 323\,ms for 4 against 360\,ms for 46, so the unit of cost is the frame, 3,325 input tokens and 0.00014\,USD at 640 pixels. Any sampling policy is a subset of frames, and its effect can be replayed from the ledger without new calls. On drive B, asking every second frame at 1\,fps keeps all 367 events and every third 87\,\%, the events lost being short signs; gates based on frame difference or optical flow do not beat uniform sampling at equal budget. Asking every question in one call, at the rate of the shortest event that matters, is the \emph{once} in YoJo. A COCO detector is 30--100 times faster on a device but answers six of the questions without a confidence, so it is better used in front of the typed call, as a trigger. Appendix~\ref{app:cost} gives the timings, the gating replays and the cost of covering a road network.
+
+\section{Scenario 2: Video and GPS}\label{s:driveC}
+
+The own drives cover conditions the public videos do not, with a position for every frame, a motorway with 140\,km/h signs, and the night. The phone track was aligned with each video on its stops. On drive C four stops of 35, 17, 74 and 8\,s align with the still sections of the video at an offset of about one second, and on drive E three stops do the same. Drive D, started together with the phone and with a single stop at its start, uses an offset of zero, checked on that stop. Every frame was asked the 46 questions once, for 0.33, 0.45 and 0.32\,USD on drives C, D and E, with median latencies of 556, 380 and 348\,ms.
+
+
+
+\subsection{The typed limit against the speed of the car}\label{ss:speedcheck}
+
+\begin{figure}[t]
+\centering\includegraphics[width=0.85\textwidth]{drives_speed.png}
+\caption{GPS speed of the moving frames of drives C, D and E, grouped by the speed limit the typed model read on the same frame (median and quartiles, groups of at least 10 frames); the red marks are the limits.}
+\label{fig:drivesspeed}
+\end{figure}
+
+The GPS track allows a check that the public drives could not, whether the limit the model reads describes the road as it was driven. On drive C the median speed of the moving frames rises from 14\,km/h at a typed limit of 40 to 92\,km/h at 120, and on drive E, at night, from 19\,km/h at 30 to 85\,km/h at 120 (Fig.~\ref{fig:drivesspeed}). Only 3.5\,\% of the moving frames of drive C and 6.1\,\% of drive E exceed the typed limit by more than 10\,km/h. The driven speed also follows the road type, whatever the sign says, so this check tests whether a reading is plausible, not whether it is correct. Correctness is measured against signs labelled by hand in Section~\ref{ss:calibgps}.
+
+Drive D shows where a per-frame reading falls short. Its motorway is mostly signed 140\,km/h, but between signs the typed limit is a prior from the road type, usually 100 or 120, and 24.3\,\% of the moving frames are more than 10\,km/h above it. Carrying each confident sign reading forward until the next sign, as a driver does, brings that share to 5.8\,\%. The driving is the same in both cases; what changes is the limit assigned to the frames between signs. Nearly all of the remainder lies in two zones in which a 40\,km/h sign was read while the car stayed on the motorway. The sign belongs to an exit ramp, which OSM also tags at 40 (Section~\ref{ss:driveC-osm}). Outside those zones, 0.9\,\% of the frames exceed the carried limit by more than 10\,km/h, with median speeds of 126\,km/h in the 140 zones and 110 in the 120 zones.
+
+\subsection{Agreement with OCR and accuracy on new footage}\label{ss:calibgps}
+
+\begin{table}[t]
+\centering
+\caption{Speed-sign crops on five drives: share readable by OCR, and agreement between the typed limit and OCR on readable crops whose value is among the options, by the typed confidence.}
+\label{tab:calibgps}
+\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+\textbf{Drive} & \textbf{readable, $p<0.6$} & \textbf{readable, $p\geq0.9$} & \textbf{agree, all} & \textbf{agree, $p\geq0.9$} \\
+\midrule
+B, public, 640p & 2 of 32 & 30 of 31 & 45 of 47 & 30 of 30 \\
+C, own, day & 9 of 15 & 21 of 24 & 16 of 18 & 11 of 11 \\
+D, own, day, 768 px & 5 of 21 & 9 of 9 & 20 of 23 & 8 of 9 \\
+E, own, night, 768 px & 0 of 3 & 3 of 3 & 4 of 4 & 3 of 3 \\
+F, own, night, 768 px & 2 of 8 & 1 of 1 & 2 of 3 & 1 of 1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:calibgps} repeats the agreement result of Section~\ref{ss:signs} on the own drives, which the question set had not seen. Above 0.9 confidence, the typed limit agrees with OCR on 11 of 11 readable signs of drive C and 8 of 9 of drive D. The exception, at 23:04 on drive D, is a single frame on which an 80\,km/h sign was read as 60 at 0.91. On the next frame the same sign was read as 80 at 0.99, so smoothing over the event removes it, but it is the first high-confidence error on a single frame in the study. On drive D, readability by OCR rises with the typed confidence as on drive B, from 5 of 21 crops below 0.6 to 9 of 9 above 0.9. This agreement holds only within the options the question offers. On two car-park ways of drive C, asked with options from 40\,km/h, the model answered 40 at 0.99 where OCR reads 20. When the true value is not among the options, the model picks the nearest one with high confidence. The option set therefore has to cover the values in use locally, which is why drives D to F were asked with options from 10\,km/h, and OCR remains the check.
+
+Asked again with options covering the values met on the drives, the agreement with OCR on readable crops rises from 47\,\% to 85\,\%, no reading gets worse, and the car-park and residential signs are read correctly (Appendix~\ref{app:options}). Agreement with OCR is measured only where OCR can read the sign. To measure accuracy on all signs, one crop per speed-sign event of drives C to F, 54 in all, was labelled by hand from the frames: 45 show a readable limit, 6 show no speed-limit sign (distance plates and other signs), and 3 cannot be read by a person either (Table~\ref{tab:human}). With the options extended to the values in use, the typed limit is correct on 14 of 14 readings above 0.9 confidence and on 19 of 19 between 0.6 and 0.9, and on 1 of 12 below 0.6, so the confidence separates correct from wrong readings on signs that OCR cannot read as well. OCR reads 28 of the 45 signs and is correct on 27. The cascade with a threshold of 0.9 gives a value on 30 signs, 29 of them correct, and with a threshold of 0.6 on 36, 35 correct. None of the six crops without a speed-limit sign reaches 0.9; two reach 0.6, both distance plates read as 100. The labels were made by the first author, who could see the readings in the same file, so they are not blind, and the sample is small.
+
+\begin{table}[t]
+\centering
+\caption{Speed-sign events of drives C to F labelled by hand: correct typed readings by confidence, with the original and the extended options, and OCR on the same signs. Six crops with no speed-limit sign and three unreadable to a person are excluded.}
+\label{tab:human}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Typed confidence} & \textbf{original options} & \textbf{extended options} & \textbf{OCR correct} \\
+\midrule
+below 0.6 & 4 of 15 & 1 of 12 & 4 of 15 \\
+0.6 to 0.9 & 16 of 18 & 19 of 19 & 13 of 18 \\
+0.9 and above & 11 of 12 & 14 of 14 & 10 of 12 \\
+\midrule
+all 45 signs & 31 & 34 & 27 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Figure~\ref{fig:cascade} shows confident readings that OCR confirms and every kind of disagreement met on the own drives, with what the cascade does with each, for the original options.
+
+\begin{figure}[t]
+\centering\includegraphics[width=0.82\textwidth]{signs_cascade.jpg}
+\caption{Speed signs on drives C and D, zoomed on the box the typed model returned. (a) Readings that OCR confirms, including the 140\,km/h signs and a temporary 100\,km/h works sign. (b) Signs whose values (20, 25, 30\,km/h) were outside the first options, which the model had mapped to the nearest option and reads correctly once they are offered (Appendix~\ref{app:options}; confidences are the range over the frames of each sign event). (c) The other kinds of disagreement with OCR: an OCR misreading (100 read as 10), typed readings below 0.9 that the cascade replaces with the OCR value, a distance plate that OCR reads as a number, and an unsure reading of a distant sign that the cascade leaves unknown.}
+\label{fig:cascade}
+\end{figure}
+
+The 140\,km/h signs, which the model misread as 100 on both occasions on drive B at 640 pixels, were read correctly on all seven events of drive D at 768 pixels, at confidence 0.49--0.80. Under the cascade of Section~\ref{s:discussion} these readings go to OCR, which also reads 140, as the cascade intends.
+
+\subsection{Day and night on the same route}\label{ss:night}\label{ss:daynight}
+
+\begin{table}[t]
+\centering
+\caption{Day against night on the same camera and resolution. Drives D and F follow the same 37\,km route, by day and at 23:30; drive E is a different, mostly urban route at night.}
+\label{tab:night}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+ & \textbf{D, day} & \textbf{F, night, same route} & \textbf{E, night} \\
+\midrule
+frames labelled \emph{day} / \emph{night} by the model & 100\,\% day & 100\,\% night & 100\,\% night \\
+frames with a readable speed sign (per km) & 70 (1.9) & 23 (0.6) & 10 (0.6) \\
+speed-sign crops readable by OCR & 67\,\% & 52\,\% & 40\,\% \\
+direction-sign crops readable by OCR & 13\,\% & 2\,\% & 1\,\% \\
+mean confidence, road type / lanes / speed limit & 0.86 / 0.62 / 0.45 & 0.84 / 0.60 / 0.39 & 0.79 / 0.59 / 0.42 \\
+mean confidence, traffic light & 0.89 & 0.76 & 0.75 \\
+speed-sign events on the route & 30 & 5 & -- \\
+moving frames $>$10\,km/h above the typed limit & 24\,\% & 44\,\% & 6\,\% \\
+YOLO: vehicles per frame / light colour read & 1.8 / none & 1.1 / 20 of 27 & 1.1 / 28 of 40 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Drives E and F were recorded at night (Table~\ref{tab:night}). The model labels the light correctly on every frame of drives D and E. On drive E the scene answers hold, losing a few points of confidence on road type and lanes, while text suffers. Direction signs become almost unreadable to OCR, speed signs are read less often, and the confidence on traffic lights falls from 0.89 to 0.75, likely because of glare around the lamps. The local detector reads the colour of traffic lights better at night. On drive D in daylight, at 768 pixels, it finds 40 frames with a light and reads the colour on none, while at night it reads the colour on 28 of 40 on drive E and 20 of 27 on drive F. On drive C, by day but at full resolution, it reads the colour on 158 of 288 frames, so the daylight loss depends on resolution as well as on the sun. Drive E differs from drive D in route as well as light, since urban streets carry fewer speed signs than a motorway.
+
+\begin{figure}[t]
+\centering\includegraphics[width=0.8\textwidth]{strip_DF.png}
+\caption{Drives D and F, the same route by day and at night, aligned by distance. By day the 140\,km/h signs are read and the carried limit (red) sits above the driven speed (blue); at night almost no sign is read, the limit falls back to the per-frame prior (grey), speed cameras disappear and traffic lights appear on the motorway, where there are none. The bottom row of each drive counts the vehicles found by the local detector.}
+\label{fig:stripDF}
+\end{figure}
+
+Drive F removes that confound. It follows the route of drive D, 98\,\% of its track within 30\,m of drive D's, at 23:30, about eight hours later, so each sign can be paired with itself by position. The scene answers hold. The confidence on road type and lanes falls by 0.02, and the road-type runs follow the same motorway and interchanges. The signs do not. Of the 30 speed-sign events of the day drive, 4 are seen at night within 60\,m of the same place, and 3 of these 4 receive the same reading. None of the seven 140\,km/h motorway signs is read at night, by the typed model or by OCR, and the model never answers 140. Without signs to carry forward, the limit on the motorway stays at the prior from the road type, and 44\,\% of the moving frames are more than 10\,km/h above it, against 6\,\% by day with the carried limit. Direction signs are read by OCR on 2\,\% of crops against 13\,\% by day. Some events change character in the dark (Fig.~\ref{fig:stripDF}, and Fig.~\ref{fig:pairs} in Appendix~\ref{app:own}). Works, give-way signs, crossings and roundabouts are found at similar rates by day and at night (22 against 19, 17 against 16, 8 against 5, 5 against 8 events). The 30 speed-camera events of the day drive fall to none, since the dark radar pillars cannot be seen, and traffic-light events rise from 4 to 51, half of them on motorway frames where there are no lights, because tail and brake lights are taken for signals. The detector counts 1.1 vehicles per frame against 1.8 by day, which reflects the lighter traffic at that hour and not a loss of detection, since it still finds a vehicle on 60\,\% of frames. Neither the full-resolution video nor a choice of the sharpest frames recovers the night signs (Appendix~\ref{app:own}), so the limit is the light on the sign at motorway speed. Signs should therefore be read by day, while a night pass still supplies the road type, lanes, traffic and lights. For the speed-limit layer, a night pass defers to the day readings or to the map.
+
+\subsection{Traffic information and critical events}\label{ss:traffic}
+
+\begin{table}[t]
+\centering
+\caption{Typed events per kilometre on the three own drives.}
+\label{tab:critical}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Event} & \textbf{C, Yas Island} & \textbf{D, motorway} & \textbf{E, city, night} \\
+\midrule
+traffic lights & 2.9 & 0.1 & 4.3 \\
+pedestrian crossings & 1.8 & 0.2 & 1.5 \\
+roundabouts & 0.0 & 0.1 & 1.7 \\
+works or cones & 1.6 & 0.6 & 1.0 \\
+pedestrians & 0.8 & 0.2 & 0.6 \\
+give way / stop & 0.9 / 0.3 & 0.5 / 0.1 & 1.1 / 0.8 \\
+speed cameras & 2.0 & 0.8 & 0.1 \\
+speed signs & 1.5 & 0.4 & 0.2 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+With a position for every frame, the drives also measure the road as it is used. The GPS speed on each OSM way gives how fast that way was driven. On drive D the median is 128\,km/h with an 85th percentile of 134\,km/h on the 140\,km/h motorway, and 75\,km/h with 85\,km/h on a secondary road tagged 60. One car is one sample, but repeated drives, or the travel times of a routing service~\cite{caldeira2027iv}, turn it into a speed profile. The local detector counts the visible vehicles on every frame, 1.8 per frame on drive D with at least one vehicle on 78\,\% of frames, and 1.1 per frame at night on drive E with one on 61\,\%. The count agrees moderately with the typed questions on traffic. Its correlation with the typed density is 0.38 by day and 0.54 at night, and 0.46 and 0.44 with the typed answer on a vehicle ahead. Frames the model calls free of traffic carry 0.1 vehicles on average, free flow 1.9 and slowed traffic 5.4.
+
+The typed events give the density of critical situations along a route (Table~\ref{tab:critical}). The motorway drive meets almost no lights, crossings or pedestrians, and its works zones, speed cameras and give-way signs come at junctions and ramps. The night drive through the city meets a traffic light every 230\,m and a roundabout every 600\,m. These densities differ by an order of magnitude between roads, which is the information a planner needs to weigh a route by its demands on the driver as well as by its length.
+
+\subsection{Completing and correcting the map, with a human in the loop}\label{ss:driveC-osm}
+
+\begin{table}[t]
+\centering
+\caption{The video against OpenStreetMap, on the ways driven: ways that carry a speed limit in OSM and on which a readable sign was in view, how many agree, and what the disagreements are.}
+\label{tab:osmcmp}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrrrl@{}}
+\toprule
+\textbf{Drive} & \textbf{ways} & \textbf{tagged, sign seen} & \textbf{agree} & \textbf{disagreements} \\
+\midrule
+C, Yas Island and approach, day & 33 & 8 & 2 & 6 OSM errors, confirmed and corrected; 6 untagged ways filled \\
+D, motorway, day & 35 & 14 & 6 (7.2 of 14.2\,km) & 6 explained, 2 errors confirmed and corrected \\
+E, city, night & 43 & 5 & 0 & 5 errors on two streets, confirmed and corrected \\
+F, route of D, night & 33 & 5 & 1 & 2 repeat drive D's corrections; 2 option gap \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[t]
+\centering\includegraphics[width=0.88\textwidth]{driveC_osm.jpg}
+\caption{Drive C on Yas Island, compared with OpenStreetMap. Top: the frames matched to an OSM way, and in colour the ways where the sign in view contradicts the OSM tag, with the video time of the sign. Bottom: three of the frames. The secondary street tagged 60\,km/h carries 80\,km/h signs, and the car-park approach tagged 40\,km/h carries a 30\,km/h sign, read by OCR and, once 30 is offered, by the typed model.}
+\label{fig:driveCosm}
+\end{figure}
+
+With a position on every frame, the answers can be compared with the map they are meant to complete (Table~\ref{tab:osmcmp}). The comparison counts only ways on which a readable sign was in view, since elsewhere the typed limit is a prior from the scene.
+
+\textbf{Drive C: errors found and corrected, and gaps filled.} Matched to OSM over its whole route, drive C covers 33 ways and 7.3\,km, of which OSM tags a speed limit on half the distance. On the part inside the Yas Island extract, 16 ways over 2.3\,km, a sign was in view on six tagged ways, and on all six the sign contradicts the map (Fig.~\ref{fig:driveCosm}). On five ways of the same secondary street the map said 60\,km/h and the signs say 80. The typed model read 80 on each at confidence 0.91--1.00, OCR read 80 on four, the car was driven at a median of 57--78\,km/h, and the frames, checked by a person, show 80\,km/h signs. The five ways are 900\,m of the 1,467\,m of tagged ways driven on the island, so the mapped limit was wrong on 61\,\% of that distance. On a car-park approach the map says 40 and the sign says 30, which OCR read on five frames and the typed model could not give with its options at the time. The six corrections were contributed to OSM as a survey edit, and a fresh download of the map now carries 80\,km/h on the edited way. On the approach to the island, the 1.4\,km trunk road agrees with the map at 120\,km/h, read by the typed model at 0.97 and by OCR. Six ways without a limit in the map receive one, a link signed 100\,km/h, two motorway links signed 60 and one signed 40, each read by OCR as well, and two car-park ways whose signs OCR reads as 20. The links were driven at 65--95\,km/h, well above their signs, because the signs give the limits at the end of the ramps. The fill is right for the way, but the case shows why the driven speed is checked and why such proposals still go to a person.
+
+\textbf{Drive D: agreement on the motorway, and what a disagreement can mean.} Drive D (Fig.~\ref{fig:drivesDEosm}a) matches 2,889 of its 2,890 moving frames to 35 ways. On the 14 tagged ways with a sign in view, the video agrees with OSM on six, which carry 7.2 of the 14.2\,km, including the 140\,km/h motorway, where the typed model, OCR and OSM all read 140. The eight disagreements show the kinds of evidence a correction must be separated from. One is a 25\,km/h residential sign that OCR reads correctly and the first options could not express; it is read as 25 once that option is offered (Appendix~\ref{app:options}). One is the exit-ramp sign of Section~\ref{ss:speedcheck}, read from the motorway before the car passed the exit. One is a motorway section where the typed reading was 120 at 0.65 while OCR and OSM say 140; below the 0.9 threshold the cascade takes the OCR value, which is correct. One is a distance plate (``100\,m'') read by OCR as a number, and two are typed readings at 0.33--0.34 with no OCR reading. Only two meet the conditions for a proposal, a secondary road and a tertiary road, tagged 60 and 40, on which the typed model read 80 at 0.99--1.00 and OCR read 80. The night pass of drive F, eight hours later, read the same two signs again as 80, at 0.90 and 0.81, and OCR again read 80, a second independent observation of each proposal.
+
+\textbf{Drive E: a street tagged 40 that is signed 60.} Drive E (Fig.~\ref{fig:drivesDEosm}b) matches 1,930 frames to 43 ways. Few signs were readable at night, but the five tagged ways with a sign in view all disagree with the map. Four are consecutive ways of the same tertiary street, all tagged 40\,km/h, on which two separate signs were read as 60 by the typed model at 0.93--0.97 and by OCR, and which the car drove at 58--66\,km/h. The fifth is a street tagged 30 whose sign both readers read as 40.
+
+\textbf{Drive F: the same route at night.} At night only five tagged ways had a readable sign in view, against 14 by day. One agrees with the map, two are ways of the same residential street signed 25\,km/h, which the options could not express at the time, and two are drive D's two proposals, read again as 80 by both readers. On the motorway no sign was read, so its ways carry the prior of 120 against the map's 140. The night pass adds little to the speed-limit layer, as Section~\ref{ss:daynight} found, but it confirms the proposals it does see, which is how repeated passes strengthen the evidence for a correction before a person is asked to confirm it.
+
+\begin{figure}[t]
+\centering\includegraphics[width=0.88\textwidth]{drivesDE_osm_frames.jpg}
+\caption{Drives D and E against OpenStreetMap: the frames matched to an OSM way, and in colour the tagged ways on which a sign was in view, labelled with the video time and the cause of each disagreement; below, the frames of drive D (22:12, 23:04, 18:41, 12:51) and drive E (0:35, 1:29, 17:05). On drive D the motorway agrees with the map, six disagreements are explained and two meet the conditions for a proposal; on drive E the five ways with a sign in view all meet it.}
+\label{fig:drivesDEosm}
+\end{figure}
+
+The four proposals of drives D and E were confirmed by a person from their frames and corrected in OSM; the two of drive D had also been seen on a second pass. As on drive C, every disagreement backed by a confident reading and OCR turned out to be an error in the map. Lane counts behave differently. The typed lanes agree with the map on 9 of the 15 tagged ways of drive C. The disagreements are between three lanes and four or more at confidence 0.5--0.65, likely the turn pockets near junctions, which the model counts and the way, tagged for its whole length, does not. Without a second reader and at that confidence, these answers only mark places to look, and the lane tags were left unchanged. The confidence separates the two cases, since the edits rest on readings above 0.9 and the answers that were not acted on sit near 0.5.
+
+\section{From Video to the Route Planner}\label{s:mdp}
+
+The planner that YoJo would feed is the hierarchical graph MDP (hg-MDP) of~\cite{caldeira2027iv}. It groups the OSM nodes of a district into supernodes (DBSCAN at 80\,m), builds the route-level graph MDP of~\cite{caldeira2025iv} on them, and joins the districts at gateway nodes, so that a layer can be built and refreshed per district. Transitions are deterministic and the cost of an edge is $c(e) = \sum_i w_i\,(100 - R_i(e))$, a weighted sum of bounded layers $R_i \in [0,100]$, so for fixed weights the planner is a shortest-path problem. The idea of separate layers combined into one reward goes back to the multi-grid MDP of~\cite{caldeira2025autonomous}, which was evaluated on manoeuvres on grids and is not the planner fed here. This section describes how the outputs of YoJo enter the hg-MDP and measures what the corrections of drive C change for its routes.
+
+\textbf{The free-flow fallback.} The hg-MDP takes its travel-time layer from a routing service. Where the service fails, it falls back to the OSM length divided by the OSM speed, and the same fallback is used in its sanity rule for detours, in the graph split into strongly connected components and in its synthetic incident~\cite{caldeira2027iv}. These durations depend on the \texttt{maxspeed} tag, which is present on only about half of the road length of our extracts (Table~\ref{tab:osm}) and is sometimes wrong (Section~\ref{ss:driveC-osm}). A confirmed correction therefore corrects the free-flow time of every edge it covers, and this is the most direct use of YoJo by the planner.
+
+\textbf{From ways to supernode edges.} YoJo attaches a reading to an OSM way, while an edge of the hg-MDP joins two clusters of nodes. Naive clustering merges the two carriageways of divided roads, which is why~\cite{caldeira2027iv} queries each supernode edge between the endpoints of the raw OSM edge that creates it. A reading is attached to that raw edge in its direction of travel, and where several raw edges join the same two clusters, to the one the planner queries. Divided roads and interchanges are where this matters, because a sign applies to one carriageway.
+
+\textbf{Role of the speed-limit layer.} For an edge whose limit is missing or contradicted, the distribution $p(v)$ the typed model returns gives
+\begin{equation}
+R_{\text{speed}}(e) = \sum_v p(v)\,\frac{100\,v}{v_{\max}},
+\label{eq:rspeed}
+\end{equation}
+bounded like every layer. Where the travel-time layer of the routing service is available, it already rewards fast roads, and adding $R_{\text{speed}}$ with a positive weight would count speed twice. The limit is therefore used in three roles: as the free-flow fallback above, as a compliance constraint on the speed of the vehicle, and as a check on the free-flow speed the service assumes. It enters as a weighted layer only where no travel-time data exist. Eq.~\ref{eq:rspeed} is an expectation, which treats an uncertain edge like a certain one with the same mean. The confidence is used through the cascade instead: a reading below the threshold leaves the attribute unknown and the OSM tag in place.
+
+\textbf{Static attributes and critical events.} In the districts of~\cite{caldeira2027iv}, traffic layers gain little in ordinary traffic, since most edges never leave free flow during the study period, and a traffic estimate from one dashcam car adds less. What no routing service supplies is the subject of this paper: corrected static attributes, and the density of critical events (lights, crossings, works and speed cameras per kilometre, Table~\ref{tab:critical}). That density is a natural input to the risk layer that~\cite{caldeira2027iv} lists as future work. Lane counts, at the confidences measured here, flag disagreements with the map for review but do not overrule it.
+
+\textbf{What the corrections change for the planner.} We ran the experiment on Yas Island, the district of~\cite{caldeira2027iv} that drive C crosses; the corrections of drives D and E lie outside its seven districts. An OSM tag applies to a whole way, so the six corrected ways of drive C carry their new limit over 3.0\,km of road, against the 0.5\,km on which the signs were seen. They lie on 18 of the 946 supernode edges of the planner's graph, whose free-flow fallback times change by $-25\,\%$ to $+37\,\%$, with a median of $-5\,\%$ (Table~\ref{tab:planner}). Recomputed shortest paths on the fallback times change for 4 of 300 random origin-destination pairs (1.3\,\%) and for 10 of 150 pairs whose route uses a corrected edge (6.7\,\%), with estimated trip times 1--3\,\% shorter on the changed routes. The planner's routes are therefore robust to these corrections. The comparison with the routing service's static durations, measured for all 946 edges in~\cite{caldeira2027iv}, shows why the effect is small and where the larger error lies. The fallback time is a median 0.44 of the service's static duration, because length divided by the limit ignores junctions, signals and turns, and a single scale factor of 1.96 halves its error, from 57\,\% to 29\,\%. A corrected limit makes the fallback shorter where the limit rises, so on the affected edges it moves the fallback further from the service's time on 14 of 18 edges, and of the 14 routes that changed, 10 are slower by the service's static times. A correct limit is not a correct travel time. For routing, the speed limit matters as a legal bound and as the input of a fallback that must also count the delay at junctions and signals, which OSM records poorly: the Yas Island extract has 18 signal nodes, while YoJo reads the traffic lights along every drive (Table~\ref{tab:critical}). Estimating a delay per light or junction from the typed events, and adding it to the fallback, is the next step for the planner.
+
+\begin{table}[t]
+\centering
+\caption{The corrections of drive C in the planner of~\cite{caldeira2027iv} on Yas Island: affected edges of the graph, routes recomputed on the free-flow fallback times before and after the correction, and the fallback against the service's static durations. Code: \texttt{yojo\_planner\_exp.py}.}
+\label{tab:planner}
+\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+corrected ways in the district (of 13 on all drives) & 6 \\
+road carrying a corrected tag, against road seen with the sign & 3.0 / 0.5\,km \\
+supernode edges using a corrected way (of 946) & 18 \\
+change of their fallback time, min / median / max & $-25$ / $-5$ / $+37\,\%$ \\
+routes changed, random pairs & 4 of 300 (1.3\,\%) \\
+routes changed, pairs through a corrected edge & 10 of 150 (6.7\,\%) \\
+changed routes slower by the service's static times & 10 of 14 \\
+fallback / service static duration, median over 946 edges & 0.44 \\
+fallback error against the service, raw / with one scale factor & 57 / 29\,\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}\label{s:discussion}\label{s:validation}\label{ss:val-existing}\label{ss:val-capture}
+
+\paragraph{What to ask a typed model, and what to keep in code.} Discrete questions whose answer is visible go to the typed model, such as road type, light state, the value on a speed sign, works, weather and whether a sign of a given shape is in view. On these the answers are stable, and the confidence tells when a second reader will agree. Text that must be confirmed goes to OCR, measurement goes to GPS or classical code, and small targets such as lane dashes are not reliable at these resolutions. A detector is best used in front of the typed call, as a trigger and as a vehicle counter.
+
+\paragraph{The cascade.} For an attribute with typed answer $y_{\text{typed}}$ at confidence $p$, an OCR reading $y_{\text{OCR}}$ and a threshold $\tau$,
+\begin{equation}
+\hat{y} = \begin{cases} y_{\text{typed}} & \text{if } p \geq \tau, \\ y_{\text{OCR}} & \text{if } p < \tau \text{ and OCR reads the sign}, \\ \text{unknown} & \text{otherwise,} \end{cases}
+\end{equation}
+with $\tau = 0.9$ from Fig.~\ref{fig:calib}. On four footages, readings above the threshold were contradicted by OCR only on single frames at the start of a sign event, read correctly on the next one, once the options covered the values in use. Below it, the cascade defers to OCR, which on drive D read the 140\,km/h signs and a 140\,km/h motorway section correctly where the typed reading had not.
+
+\paragraph{Two scenarios.} Video alone reads the attributes of the road in view and tells, through the confidence, which readings to trust. A GPS track adds what video cannot know, where each answer applies, how the road is driven, and whether the map agrees. It costs a phone and a synchronisation step, and it is what turns labels into map edits and planner layers.
+
+\paragraph{A general vision-language model on the same frames.} On six frames with known answers, Qwen2.5-VL 7B~\cite{qwen25vl2025}, run locally, read the speed limits as well as the typed model and one better, and was fooled by the same distance plate. It returned no confidence on any frame although asked for one, so neither the confidence gating nor the cascade can be built on it; with 31 questions its boxes came in two formats, one of them invented. An open model also exposes token log-probabilities, which could score each option and give it a probability; we asked instead for a stated confidence, which it did not return, and a log-probability baseline is left for future work. It took 22--54\,s per frame on a laptop, a measure of local deployment and not of the model's speed on server hardware, and through an API the 72B version would cost 7--20 times the typed model, and a large proprietary model about a hundred times more. Appendix~\ref{app:vlm} gives the comparison. The typed model adds a probability for every option, at a cost that makes covering a city affordable.
+
+\paragraph{Against the evaluation checklist.} Against the checklist of~\cite{tang2026audit}, the model version is pinned, the question set is frozen per run and its hash is in every record, and agreement with an independent reader is measured by confidence on one question and as self-consistency on all. Option-order sensitivity was not tested, and burned-in subtitles were masked on drive B, since in-image text can steer such models~\cite{decisionrobust2026}.
+
+\paragraph{Limitations.} The study covers six drives in one city and one model version whose image input is marked experimental by its vendor, so the results rest on a proprietary model that can change in price, behaviour or availability; pinning the version and keeping the call ledger limit, but do not remove, that dependence. The speed limit is the only output validated quantitatively. The agreement result rests on the signs OCR can read, which are also the easier ones, so agreement conditioned on readability is not accuracy. The hand-labelled set (54 sign events) is small and was labelled by the first author without blinding, with the readings of the model in the same file. The threshold of 0.9 was chosen on the same footage on which it is evaluated, and the options of the speed-limit question were extended after errors were seen (Appendix~\ref{app:options}), so the result depends on knowing the local values. The speed check of Section~\ref{ss:speedcheck} measures plausibility, not correctness. At night, none of the seven 140\,km/h motorway signs is read, by the model or by OCR, which is acceptable for map maintenance from day drives but rules out onboard use at night. The traffic and demand results rest on one car per road per drive. Finally, the trained baseline is missing: a sign detector trained on the Mapillary Traffic Sign Dataset or GTSDB followed by OCR, and an open vision-language model scoring the options by their token log-probabilities, have not been run, so the paper does not yet show what the typed model adds beyond needing no training.
+
+\section{Conclusions and Future Work}
+
+Road maps lack attributes that human drivers and autonomous vehicles rely on, and the attributes they carry can be out of date. We showed that a typed decision model, asked a fixed set of questions about each frame of a driving video, fills part of that gap at a cost of 0.00014\,USD per frame, with no training and a question set that is edited for a new city. With video only, its answers are stable and cheap, and on speed signs they are confirmed by an independent reader whenever the model is confident. With a phone GPS, each answer is placed on a road. The limits it reads agree with how the roads were driven, a carry-forward rule turns sparse signs into continuous limits, and the comparison with OpenStreetMap confirmed most tags and found wrong ones, which were checked by a person and corrected. Night reduces what can be read on signs but not the scene answers. A corrected tag serves both kinds of driver, as the speed warning of a navigation app and the speed bound of an autonomous vehicle. For the planner's travel times it is a smaller lever: on Yas Island the corrections change 1--7\,\% of routes, while the free-flow fallback built from limits is half the routing service's time, because it ignores junctions and signals, which the same drives also record.
+
+The next steps follow from the limitations. First, a campaign of repeated drives over one district, Yas Island, with the precision of the proposals and their recall against a hand survey of the signs on the driven ways. Second, the trained sign-recognition baseline with OCR and the log-probability baseline on an open vision-language model. Third, a larger hand-labelled set, labelled blind, with the threshold chosen on footage separate from the evaluation. Fourth, a delay per traffic light and junction estimated from the typed events and added to the free-flow fallback of the hg-MDP~\cite{caldeira2027iv}, since on Yas Island the corrected limits change few routes and the fallback, not the limit, carries most of the error. Synthetic signs of known value composited on sign-free frames would separate reading a sign from guessing the road, and repeated calls on the same frames would measure the variation of the model itself.
+
+\paragraph{Reproducibility.} The code will be released in a public repository (\url{https://github.com/docilio/yojo}): the question sets with their hashes, the call to the typed model and the cascade (\texttt{drive\_probe.py}), the synchronisation with the phone track (\texttt{gpx\_sync.py}), the assignment to OSM ways and the comparison with the map (\texttt{yojo\_plan.py}, \texttt{yojo\_osm.py}, \texttt{osm\_merge.py}), the speed check (\texttt{speed\_probe2.py}), the local model comparison (\texttt{local\_bench.py}) and \texttt{yojo\_tables.py}, which regenerates every number, table and figure of the paper from the run folders. The call ledger stores every answer of the typed model under the hash of its request, so the results can be reproduced without calling, or paying for, the model again. The own drives will be released with the code: the video, the typed answers, the OCR readings, the hand labels and the GPS track matched to map ways. For privacy, each drive is cut where it leaves and re-enters the residential community where it starts. The public videos are not redistributed; their identifiers and frame timestamps are listed so that the frames can be re-extracted.
+
+\paragraph{Acknowledgement.} This work was supported by LARSyS FCT funding (DOI: \url{10.54499/LA/P/0083/2020} and \url{10.54499/UID/50009/2025}).
+
+\paragraph{Use of AI tools.} Claude Opus 5.5 and Claude Fable 5.2 (Anthropic) were used to expedite code review, to assist in the analysis of the call logs and the preparation of figures, and to edit the manuscript. No result in this paper is text generated by a language model. Every number, table and figure is computed by Python code from the logged responses of the typed model, the OCR and detector outputs and the GPS tracks, and the code and logs are released so that each one can be regenerated. The costs of the hosted and proprietary models in Appendix~\ref{app:vlm} are estimates from listed prices and token counts and are marked as such. The authors checked all experiments, data and results and take full responsibility for the content. The typed decision model evaluated in this paper, Jev, is the object of study and is described in Section~\ref{s:method}.
+
+\printbibliography
+
+\clearpage
+\appendix
+\section*{Annexes}\addcontentsline{toc}{section}{Annexes}
+\section{The question set}\label{app:questions}
+
+The 46 questions as sent, by group, with their types and options. The image reference \texttt{`frame`} is the frame in the request state. Options of a choice carry a one-line description in the request, abbreviated here.
+
+\small
+\paragraph{Road and lanes.} \textbf{road\_type} (choice): motorway (multi-lane highway with a median or barrier and no junctions), arterial (urban main road with junctions, signals or roundabouts), service (access road to a mall, car park or building), parking (inside a car park or under a parking shade), ramp (slip road between a highway and another road). \textbf{lanes\_dir} (choice): 1, 2, 3, 4+ marked lanes in the direction of travel, excluding the opposite carriageway, turn pockets, bus lanes and the shoulder. \textbf{divided} (noul): carriageway physically divided from oncoming traffic (median, barrier, separate roadway). \textbf{lane\_change\_ok} (noul): markings next to the camera's lane are dashed. \textbf{surface} (score): damaged or unpaved / worn but drivable / smooth asphalt.
+
+\paragraph{Speed and signs.} \textbf{speed\_limit} (choice): 40, 60, 80, 100, 120, 140 km/h on drives A--C, with 10, 20 and 30 added for drives D to F, and 25 and 50 added when the sign frames were asked again (Appendix~\ref{app:options}), from a sign if visible, otherwise the road type. \textbf{speed\_sign\_visible} (noul): a circular speed-limit sign with a number is readable. \textbf{speed\_sign\_box} (box): the circular speed-limit sign. \textbf{sign\_main} (choice): speed limit (circular with a number), give way (inverted white triangle, red border), stop (red octagon), no entry (red circle, white bar), warning (upright triangle with a symbol), direction (rectangular green or blue with names or arrows), parking (blue square with a P), pedestrian crossing (blue square or triangle with a walking figure), no stopping (red circle with a cross or bar on blue), none. \textbf{sign\_main\_box} (box). \textbf{has\_give\_way}, \textbf{has\_stop}, \textbf{has\_direction\_sign}, \textbf{has\_warning\_sign}, \textbf{has\_parking\_sign}, \textbf{has\_no\_stopping} (noul). \textbf{has\_speed\_camera} (noul; true: a dark rectangular radar pillar at the roadside, a camera box on a pole or gantry, or a sign warning of a speed camera; false: gantries, lamp posts, signs without a camera symbol and car-park CCTV do not count).
+
+\paragraph{Destinations.} \sloppy\textbf{sign\_colour} (choice): blue, green, brown (tourist), white, none. \textbf{dest\_abu\_dhabi}, \textbf{dest\_dubai}, \textbf{dest\_airport} (or an aircraft symbol), \textbf{dest\_yas\_mall}, \textbf{dest\_ferrari\_world}, \textbf{dest\_warner\_bros}, \textbf{dest\_yas\_waterworld}, \textbf{dest\_clymb}, \textbf{dest\_yas\_marina} (or Yas Marina Circuit), \textbf{dest\_etihad\_arena}, \textbf{dest\_seaworld}, \textbf{dest\_saadiyat} (noul each: does a direction sign in the frame name it). \textbf{direction\_sign\_box} (box): the most prominent direction sign. \textbf{roundabout} (noul): circular island or roundabout sign ahead. \textbf{ped\_crossing} (noul): zebra crossing on the road ahead.
+
+\paragraph{Traffic.} \textbf{traffic\_light} (choice): none facing the camera, red, amber, green. \textbf{traffic\_density} (score): no vehicles ahead / a few, free flow / many, slowed / queued or stopped. \textbf{vehicle\_ahead} (noul): a vehicle in the camera's own lane within about 50\,m. \textbf{vehicle\_ahead\_box} (box). \textbf{pedestrians} (noul): on or next to the road. \textbf{works\_or\_cones} (noul; true: temporary cones, barriers or signs that close or narrow a lane; false: permanent bollards, kerbs, parking barriers and fences do not count).
+
+\paragraph{Conditions.} \textbf{daylight} (choice): day, dusk (dawn or dusk), night. \textbf{weather} (choice): clear, hazy (haze or dust, washed-out sky), overcast, rain (rain or wet road). \textbf{visibility} (score): under 50\,m / 50--200\,m / beyond 200\,m.
+
+\paragraph{Location.} \textbf{landmark} (choice, each with a visual description): Yas Mall (grey and white striped facade, parking shades, round multicolour logo), Ferrari World (red curved roof), Warner Bros.\ World (dark box-shaped building, WB shield), Yas Marina Circuit (grandstands, pit buildings, the Yas Hotel with its LED shell), Etihad Arena (white curved arena by the water), SeaWorld (wave-shaped dome), Yas Links (golf course), none. \textbf{yas\_mall\_text} (noul): the text or logo ``Yas Mall'' is readable. \textbf{environment} (choice): open highway, commercial, residential, parking, waterfront. \textbf{landmark\_box} (box): the most prominent building or landmark.
+
+\paragraph{Speed pairs (Section~\ref{ss:speed}).} State: \texttt{frames.before}, \texttt{frames.after}, \texttt{frames.dt\_s}. \textbf{moving} (noul). \textbf{speed\_bin} (choice): stopped, 0--10, 10--30, 30--50, 50--70, 70--90, 90--110, 110--130, 130+ km/h, with the dash length (3\,m) and pitch (12\,m) stated as a scale. \textbf{speed\_conf} (score): not at all / roughly / well. \textbf{dash\_visible} (noul). \textbf{dash\_a}, \textbf{dash\_b} (box): the nearest complete dash in the first frame and the same dash in the second. \textbf{next\_dash\_a} (box): the dash ahead of it in the first frame.
+
+\section{Destinations, resolution and speed from frames}\label{app:res}
+
+Not every question behaves like the speed limit. On drive B, OCR reads 83 of 512 direction-sign crops, and every destination name it finds is also asserted by the typed question (12 of 12). The typed questions, however, assert 271 further destinations on those crops that no readable text supports, such as the airport and the theme parks, which appear on many signs of the island but not on these. The model answers whether this is a known destination, and not whether this name is on this sign. This is the image analogue of the boundary found on text~\cite{li2026jevjudge}, where a verdict read off the input is reliable and one that must be derived is filled in from what the model knows. The hybrid that follows lets the typed question choose which crops to read and OCR confirm the names.
+
+\begin{table}[t]
+\centering
+\caption{Drive B, the same 500 seconds at 640 and 1080 pixels.}
+\label{tab:res}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+ & \textbf{640p} & \textbf{1080p} \\
+\midrule
+input tokens per frame & 3,325 & 6,311 \\
+latency, median (ms) & 358 & 395 \\
+speed-sign crops read by OCR & 14 of 29 & 35 of 48 \\
+destination names found in text & 11 & 74 \\
+typed destination assertions without text support & 159 & 78 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Resolution helps where the information is small text (Table~\ref{tab:res}). Two windows of drive B, 500 frames with ten speed-sign events, were re-run from the 1080p source. The scene questions do not change, agreeing with the 640p run on 74--92\,\% of frames, while OCR reads more signs, one of the two 140\,km/h signs is now read correctly, and the unsupported destination assertions halve. The practical rule is to ask the scene questions at 640 pixels and send a high-resolution frame only when a sign is present.
+
+Speed cannot be read from a pair of frames. Sent two frames of drive A and the time between them, the typed estimate gives 55, 60 and 69\,km/h on the highway and 14, 17 and 23\,km/h in the car park for gaps of 1/30, 1/15 and 1/5\,s. A measurement would not depend on the gap; this estimate rises with it, as a displacement read without dividing by the gap would, although the design cannot exclude a prior from the road type. A box on the nearest lane dash, used as a ruler, gives a usable estimate on 16 of 599 pairs. YoJo therefore takes speed from GPS, as in Section~\ref{s:driveC}.
+
+\section{Sampling, local modules and cost}\label{app:cost}
+
+\begin{table}[t]
+\centering
+\caption{Classical modules on 100 frames (mean ms per frame or pair), and the typed model for reference.}
+\label{tab:local}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrrrl@{}}
+\toprule
+\textbf{Module} & \textbf{1 CPU core} & \textbf{M4 Pro} & \textbf{DGX Spark} & \textbf{answers} \\
+\midrule
+YOLOv8n (COCO) & 67 & 10.4 & 3.2 & 6 of 46 questions \\
+YOLOv8s & 156 & 14.0 & 4.0 & 6 of 46 \\
+Lucas--Kanade flow, pair & 9 & 3.2 & 2.3 & motion only \\
+Farneback flow, pair & 46 & 19.6 & 16.3 & motion only \\
+RapidOCR, sign crop & 381 & -- & -- & text on a found sign \\
+\midrule
+typed model, 46 questions & \multicolumn{3}{c}{360 (HTTP round trip)} & 46 of 46, with confidence \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Latency barely depends on the number of questions, 323\,ms for 4 against 360\,ms for 46, so the unit of cost is the frame. A frame with 46 questions is 3,325 input tokens at 640 pixels and costs 0.00014\,USD; the 25-minute tour cost 0.21\,USD, and all runs on the public drives, 3,885 requests and 14.2 million tokens, cost 0.60\,USD. Any sampling policy is a subset of frames, so its effect can be replayed from the ledger without new calls. On drive B at 1\,fps, asking every second frame keeps all 367 events, every third 87\,\% and every fifth 76\,\%; the events lost are short signs. Gates based on frame difference or optical flow do not beat uniform sampling at equal budget, because a moving camera changes the whole image while an approaching sign changes a few hundred pixels. This sets the sampling rate used in the rest of the paper. A COCO detector is 30--100 times faster on a device but answers six of the questions, without a confidence (Table~\ref{tab:local}); its place is in front of the typed call, as a trigger. On drive C, gating by distance travelled with no calls while stopped and a call whenever the detector sees a new light, sign or person kept more events than uniform sampling below about 20 calls per minute and fewer above 30; the car was stopped for 21\,\% of the drive, but only 12 of its 618 events occurred while stopped.
+
+The cost of the method is set by the number of frames asked and the tokens per frame, which depend on the resolution and slightly on the number of questions (Table~\ref{tab:cost2}). At 768 pixels a frame costs 0.15 thousandths of a USD with all 46 questions and 0.13 with the 31 generic ones; at full resolution about 0.25. The own drives cost 0.010--0.019\,USD per kilometre at 2\,fps, and 0.038 at full resolution. Since every second frame keeps all events (Section~\ref{ss:budget}), one call every 25\,m is enough, which costs 0.005\,USD per kilometre with the generic questions. Covering both directions of every road of Yas Island, 356\,km, then costs about 1.90\,USD, and the seven Abu Dhabi districts of Table~\ref{tab:osm}, about 1,440\,km, about 7.60\,USD, plus the OCR and the detector, which run locally. Full-resolution frames are needed only around signs, a few percent of the frames. The cost of a pass is therefore negligible next to the cost of driving it, and repeated passes, which strengthen the evidence for a correction, are affordable.
+
+\begin{table}[t]
+\centering
+\caption{Cost per kilometre and per road network, at 0.042\,USD per million input tokens.}
+\label{tab:cost2}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Policy, 768 px} & \textbf{calls/km} & \textbf{USD/km, 46 q} & \textbf{USD/km, 31 generic q} \\
+\midrule
+2\,fps, as run on drive D & 80 & 0.0123 & 0.0106 \\
+1\,fps, or one call every 25\,m & 40 & 0.0062 & 0.0053 \\
+one call every 50\,m & 20 & 0.0031 & 0.0026 \\
+\midrule
+\textbf{Network, one call every 25\,m} & \textbf{km} & \textbf{USD, 46 q} & \textbf{USD, generic} \\
+\midrule
+Yas Island, both directions & 356 & 2.20 & 1.89 \\
+seven Abu Dhabi districts & 1,437 & 8.87 & 7.61 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{More on the own drives}\label{app:own}
+
+\subsection{Labels on the own drives}\label{ss:labelCDE}
+
+
+
+
+The labels follow the three drives as they did the public ones. On drive C the road type runs from arterials and a motorway section to the car park, which the model identifies as \emph{service} and \emph{parking} in the last minute, and the expected limit falls with it from about 120 to 40\,km/h. Drive D is labelled motorway for 1,083 consecutive frames, broken by ramps at the interchanges, with service roads and arterials at both ends. Drive E alternates between arterials and short motorway stretches in its first nine minutes, as the route does between junctions, and then a motorway, labelled as such in runs of up to 489 frames, before returning to the city. The number of lane-count flips after smoothing is 10, 12 and 12 per minute, higher than on drive A because the frames are further apart, and the road type is the most stable answer on all three.
+
+\subsection{Night: the same places, full resolution and sharp frames}
+
+\begin{figure}[t]
+\centering\includegraphics[width=0.72\textwidth]{daynight_pairs.jpg}
+\caption{The same places by day (left) and at night (right), paired by GPS position and heading. Top: a 140\,km/h sign and a 140/80 pair, read by day; at night the signs are visible as dark discs and not read. Middle: a radar pillar found by day and invisible at night. Bottom: at night the model reports a red traffic light on the motorway, where there is none, from the tail lights ahead.}
+\label{fig:pairs}
+\end{figure}
+
+Resolution and frame choice do not recover the night signs. Re-asking the 30 sign locations of drive F from the full-resolution video, 6\,s around each on the same 0.5\,s grid (390 frames, 0.10\,USD), finds a sign at 5 of the 30 locations instead of 3, every reading equal to the day reading or to OCR. Choosing instead the two sharpest frames per second out of ten, by the variance of the Laplacian computed locally, finds 4. Neither reads any of the 140\,km/h motorway signs. The limit is the light on the sign at motorway speed, not the pixels or the blur of a particular frame.
+
+\section{Offering the values in use}\label{app:options}
+
+To test the remedy, the sign frames of drives C to F, 282 frames with one frame either side of each reading, were asked again with options covering the values met on the drives (10, 20, 25, 30, 40, 50, 60, 80, 100, 120 and 140\,km/h), for about 0.05\,USD. On the 86 crops where OCR reads a number, agreement rises from 40 to 73 (47\,\% to 85\,\%), and no crop that agreed before disagrees now. The 20\,km/h car-park sign of drive C, read as 40 at 0.93--0.99, is now read as 20 at 0.93--0.99; the 30\,km/h sign is read as 30 at up to 0.91; and the 25\,km/h residential signs of drives D and F, read as 20 at 0.56--0.80, are now read as 25 at 0.82--0.97, with the confidence rising where the right option became available. Above 0.9 confidence, 42 of 45 crops agree with OCR. Of the three others, one is an OCR error (a 100\,km/h works sign read as 10), and two are the first frame of a sign event, read correctly on the next frame. Offering the values in use removes the confident errors that the option set caused.
+
+\section{A general vision-language model on the same frames}\label{app:vlm}
+
+To place the typed model, six frames with known answers were asked of Qwen2.5-VL 7B~\cite{qwen25vl2025}, run locally through Ollama on a laptop, with six of the questions and a request for a JSON answer with a stated confidence per question (Table~\ref{tab:vlm}). On reading signs it matched the typed model and did better on one frame. It read the 140, 25, 20 and 80\,km/h signs correctly, including the 80 at a junction that the typed model read as 60 at 0.83. Both read a ``100\,m'' distance plate as a 100\,km/h limit. Option probabilities could also be read from the model's token log-probabilities, which hosted and local servers can return; we compared against the confidence the model was asked to state, and a log-probability baseline is a fairer test that remains to be done. The difference is in what comes with the answer. Asked for a confidence on every question, the model returned none, on any frame, so neither the confidence gating of Section~\ref{ss:signs} nor the cascade can be built on it; the typed model's 0.76 on the distance plate sends the crop to OCR, while the general model's ``100'' is indistinguishable from its correct readings. It also called a signalised junction a motorway and returned values as numbers on some frames and strings on others. Asked the full set of 31 generic questions on three of the frames, it again read the three limits correctly and answered most questions, but omitted the speed-sign box and returned boxes in two incompatible formats, pixel coordinates on one frame and image fractions on the others, and on two frames it returned a direction-sign box, identical to the main-sign box, while answering that no direction sign was present. The answer then grows to about 300 tokens, written at 8--17 per second. Without loading time, the laptop took a median of 22\,s per frame for six questions and 29--54\,s for 31, against 0.38\,s for the typed call with all 46, so drive D would take a day. Through a hosted API, the 72B version of the same model would cost about 1.1--1.7 thousandths of a USD per frame for the six questions and 2.4--3.0 for the 31, from the tokens it used, seven to twenty times the typed model's cost for all 46 questions; a large proprietary model such as Claude Opus would cost roughly a hundred times more, since a text answer has to be written token by token at a higher output price. The sample is small and the comparison is only a probe. It shows that the readings are available from several models, and that the typed model adds a probability for every option at a cost that makes covering a city affordable.
+
+\begin{table}[t]
+\centering
+\caption{Six frames with known answers: speed limit from Qwen2.5-VL 7B (local, no confidence returned) and from the typed model (46 questions, extended options), with time and cost per frame for six and for 31 questions.}
+\label{tab:vlm}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lllll@{}}
+\toprule
+\textbf{Frame} & \textbf{truth} & \textbf{Qwen2.5-VL 7B} & \textbf{typed model} & \textbf{cascade} \\
+\midrule
+140 sign, 80 truck plate & 140 & 140 & 140 @ 0.64 & OCR 140 \\
+residential sign & 25 & 25 & 25 @ 0.90 & typed 25 \\
+car-park sign & 20 & 20 & 20 @ 0.99 & typed 20 \\
+small sign at a junction & 80 & 80 & 60 @ 0.83 & OCR 80 \\
+``100\,m'' distance plate & none & 100 & 100 @ 0.76 & OCR, rejected \\
+140 signs at night & 140 & 100, sign not seen & sign not seen & prior or map \\
+\midrule
+time per frame, 6 / 31 questions & & 22 / 29--54\,s (laptop) & 0.38\,s, 46 questions & \\
+input / output tokens, 6 / 31 questions & & 1,312--2,072 / 55; 2,644--3,404 / 300 & 3,674 / 0 & \\
+cost per frame, 72B via API, 6 / 31 & & 1.1--1.7 / 2.4--3.0\,mUSD & 0.15\,mUSD & \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Cost per frame of the 46-question task and of the 25,019 requests of this study, at listed prices. The typed model is measured; the others are estimates from the tokens of Table~\ref{tab:vlm}, assuming about 2,100 input tokens of questions, 400--450 image tokens at 768 pixels and 500 output tokens for a JSON answer.}
+\label{tab:vlmcost}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Model} & \textbf{USD per M tokens, in / out} & \textbf{per frame (mUSD)} & \textbf{25,019 requests (USD)} \\
+\midrule
+typed model (measured) & 0.042 / -- & 0.15 & 2.82 \\
+Qwen2.5-VL 72B, hosted & 0.80 / 1.00 & 2.5 (1.7 with cached questions) & about 63 (42) \\
+Claude Opus 5.5 & 4 / 20 & 20 (12 with cached questions) & about 510 (305) \\
+Qwen2.5-VL 7B, local laptop & -- & 0 & 0, at 22--54\,s per frame \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+The whole study, 25,019 requests and 85.3 million tokens including runs that were repeated or discarded, cost 2.82\,USD with the typed model. The same requests through a hosted open model would cost tens of dollars and through a large proprietary model hundreds, most of it for writing the answers, since a text model must produce each of its 46 answers token by token at the output price, while the typed model returns probabilities and no text.
+
+\section{Reproduction}\label{app:repro}
+
+The code is in the repository named in the Reproducibility paragraph, and each script states its options in its header. The commands below reproduce an own drive, from the video and the phone track to the comparison with the map; the folder names are those of drive C.
+
+\small
+\begin{verbatim}
+# 1. synchronise the phone GPS with the video (no model calls)
+python3 gpx_sync.py --video GX010123.MP4 --gpx 20261115-124222.gpx
+# 2. candidate frames at 2 fps and local detections (no model calls)
+python3 yojo_plan.py extract --video GX010123.MP4 \
+        --track GX010123_track.csv --out gp1 --fps 2
+python3 yojo_plan.py detect  --out gp1
+python3 yojo_plan.py plan    --out gp1 --policy all --dest gp1_full
+# 3. the typed questions, OCR as second reader, and the report
+python3 drive_probe.py ask    --out gp1_full --model jev-1.14.0 --workers 4
+python3 drive_probe.py ocr    --out gp1_full
+python3 drive_probe.py report --out gp1_full --smooth-s 1
+# 4. the sign frames asked again with the values in use (Appendix E)
+python3 sign_frames.py --run gp1_full --out gp1_signs
+python3 drive_probe.py ask --out gp1_signs \
+        --speeds 10 20 25 30 40 50 60 80 100 120 140
+# 5. comparison with OpenStreetMap (osm_merge.py joins exported tiles)
+python3 yojo_osm.py --track GX010123_track.csv \
+        --answers gp1_full/answers.csv --ocr gp1_full/ocr.csv \
+        --frames gp1/candidates.csv --download --out osm_c
+# 6. every number, table and figure of the paper, from the run folders
+python3 yojo_tables.py all
+\end{verbatim}
+\normalsize
+
+Each \texttt{ask} writes \texttt{ledger.jsonl}, which stores every answer under the hash of its request. A rerun with the released ledger reads the answers from it, so the results are reproduced without calling, or paying for, the model; only frames or questions that are not in the ledger are sent. Each \texttt{report} reads only records whose question-set hash matches the current question set, so the earlier wordings of Section~\ref{ss:rules} remain available for comparison. The public videos are processed in the same way from step 3, with frames from \texttt{drive\_probe.py extract} at the listed timestamps and without a track.
+
+\end{document}

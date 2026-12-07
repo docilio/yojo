@@ -1,0 +1,997 @@
+% $ biblatex auxiliary file $
+% $ biblatex bbl format version 3.2 $
+% Do not modify the above lines!
+%
+% This is an auxiliary file used by the 'biblatex' package.
+% This file may safely be deleted. It will be recreated by
+% biber as required.
+%
+\begingroup
+\makeatletter
+\@ifundefined{ver@biblatex.sty}
+  {\@latex@error
+     {Missing 'biblatex' package}
+     {The bibliography requires the 'biblatex' package.}
+      \aftergroup\endinput}
+  {}
+\endgroup
+
+
+\refsection{0}
+  \datalist[entry]{none/global//global/global}
+    \entry{eu2019gsr}{misc}{}
+      \name{author}{1}{}{%
+        {{hash=d0baa957acb6522d22e3251a428fe067}{%
+           family={{European Parliament and Council of the European Union}},
+           familyi={E\bibinitperiod}}}%
+      }
+      \strng{namehash}{d0baa957acb6522d22e3251a428fe067}
+      \strng{fullhash}{d0baa957acb6522d22e3251a428fe067}
+      \strng{bibnamehash}{d0baa957acb6522d22e3251a428fe067}
+      \strng{authorbibnamehash}{d0baa957acb6522d22e3251a428fe067}
+      \strng{authornamehash}{d0baa957acb6522d22e3251a428fe067}
+      \strng{authorfullhash}{d0baa957acb6522d22e3251a428fe067}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{howpublished}{Official Journal of the European Union, L 325, 16 December 2019}
+      \field{title}{Regulation ({EU}) 2019/2144 on type-approval requirements for motor vehicles as regards their general safety and the protection of vehicle occupants and vulnerable road users}
+      \field{year}{2019}
+    \endentry
+    \entry{ec2024gsr}{online}{}
+      \name{author}{1}{}{%
+        {{hash=a1b813a6e85874b4c945aec2cdbea74c}{%
+           family={{European Commission}},
+           familyi={E\bibinitperiod}}}%
+      }
+      \strng{namehash}{a1b813a6e85874b4c945aec2cdbea74c}
+      \strng{fullhash}{a1b813a6e85874b4c945aec2cdbea74c}
+      \strng{bibnamehash}{a1b813a6e85874b4c945aec2cdbea74c}
+      \strng{authorbibnamehash}{a1b813a6e85874b4c945aec2cdbea74c}
+      \strng{authornamehash}{a1b813a6e85874b4c945aec2cdbea74c}
+      \strng{authorfullhash}{a1b813a6e85874b4c945aec2cdbea74c}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{month}{7}
+      \field{title}{Mandatory drivers assistance systems expected to help save over 25,000 lives by 2038}
+      \field{urlday}{7}
+      \field{urlmonth}{12}
+      \field{urlyear}{2026}
+      \field{year}{2024}
+      \field{urldateera}{ce}
+      \verb{urlraw}
+      \verb https://single-market-economy.ec.europa.eu/news/mandatory-drivers-assistance-systems-expected-help-save-over-25000-lives-2038-2024-07-05_en
+      \endverb
+      \verb{url}
+      \verb https://single-market-economy.ec.europa.eu/news/mandatory-drivers-assistance-systems-expected-help-save-over-25000-lives-2038-2024-07-05_en
+      \endverb
+    \endentry
+    \entry{bmv2024isa}{online}{}
+      \name{author}{1}{}{%
+        {{hash=527da2f46fa0bd39f58e2aaee337b964}{%
+           family={{German Federal Ministry of Transport}},
+           familyi={G\bibinitperiod}}}%
+      }
+      \strng{namehash}{527da2f46fa0bd39f58e2aaee337b964}
+      \strng{fullhash}{527da2f46fa0bd39f58e2aaee337b964}
+      \strng{bibnamehash}{527da2f46fa0bd39f58e2aaee337b964}
+      \strng{authorbibnamehash}{527da2f46fa0bd39f58e2aaee337b964}
+      \strng{authornamehash}{527da2f46fa0bd39f58e2aaee337b964}
+      \strng{authorfullhash}{527da2f46fa0bd39f58e2aaee337b964}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{New vehicle safety systems}
+      \field{urlday}{7}
+      \field{urlmonth}{12}
+      \field{urlyear}{2026}
+      \field{year}{2024}
+      \field{urldateera}{ce}
+      \verb{urlraw}
+      \verb https://www.bmv.de/SharedDocs/EN/Articles/StV/Roadtraffic/new-vehicle-safety-systems.html
+      \endverb
+      \verb{url}
+      \verb https://www.bmv.de/SharedDocs/EN/Articles/StV/Roadtraffic/new-vehicle-safety-systems.html
+      \endverb
+    \endentry
+    \entry{mobileye2023isa}{online}{}
+      \name{author}{1}{}{%
+        {{hash=6af26880912893b2178137842a358740}{%
+           family={{Mobileye}},
+           familyi={M\bibinitperiod}}}%
+      }
+      \strng{namehash}{6af26880912893b2178137842a358740}
+      \strng{fullhash}{6af26880912893b2178137842a358740}
+      \strng{bibnamehash}{6af26880912893b2178137842a358740}
+      \strng{authorbibnamehash}{6af26880912893b2178137842a358740}
+      \strng{authornamehash}{6af26880912893b2178137842a358740}
+      \strng{authorfullhash}{6af26880912893b2178137842a358740}
+      \field{extraname}{1}
+      \field{sortinit}{3}
+      \field{sortinithash}{ad6fe7482ffbd7b9f99c9e8b5dccd3d7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{month}{7}
+      \field{title}{Mobileye Launches the First Camera-Only Intelligent Speed Assist to Meet New {EU} Standards}
+      \field{urlday}{7}
+      \field{urlmonth}{12}
+      \field{urlyear}{2026}
+      \field{year}{2023}
+      \field{urldateera}{ce}
+      \verb{urlraw}
+      \verb https://www.mobileye.com/news/mobileye-launches-the-first-camera-only-intelligent-speed-assist-to-meet-new-eu-standards/
+      \endverb
+      \verb{url}
+      \verb https://www.mobileye.com/news/mobileye-launches-the-first-camera-only-intelligent-speed-assist-to-meet-new-eu-standards/
+      \endverb
+    \endentry
+    \entry{mobileye2021rem}{online}{}
+      \name{author}{1}{}{%
+        {{hash=6af26880912893b2178137842a358740}{%
+           family={{Mobileye}},
+           familyi={M\bibinitperiod}}}%
+      }
+      \strng{namehash}{6af26880912893b2178137842a358740}
+      \strng{fullhash}{6af26880912893b2178137842a358740}
+      \strng{bibnamehash}{6af26880912893b2178137842a358740}
+      \strng{authorbibnamehash}{6af26880912893b2178137842a358740}
+      \strng{authornamehash}{6af26880912893b2178137842a358740}
+      \strng{authorfullhash}{6af26880912893b2178137842a358740}
+      \field{extraname}{2}
+      \field{sortinit}{4}
+      \field{sortinithash}{9381316451d1b9788675a07e972a12a7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{month}{3}
+      \field{title}{{REM} Gives Our Autonomous Vehicles the {HD} Maps They Need}
+      \field{urlday}{7}
+      \field{urlmonth}{12}
+      \field{urlyear}{2026}
+      \field{year}{2021}
+      \field{urldateera}{ce}
+      \verb{urlraw}
+      \verb https://www.mobileye.com/blog/rem-mapping-avs/
+      \endverb
+      \verb{url}
+      \verb https://www.mobileye.com/blog/rem-mapping-avs/
+      \endverb
+    \endentry
+    \entry{typesafe2026jev}{online}{}
+      \name{author}{1}{}{%
+        {{hash=a7cf026a14a6ceae41b01945420f7d80}{%
+           family={Almeida},
+           familyi={A\bibinitperiod},
+           given={Diogo},
+           giveni={D\bibinitperiod}}}%
+      }
+      \list{organization}{1}{%
+        {TypeSafe AI}%
+      }
+      \strng{namehash}{a7cf026a14a6ceae41b01945420f7d80}
+      \strng{fullhash}{a7cf026a14a6ceae41b01945420f7d80}
+      \strng{bibnamehash}{a7cf026a14a6ceae41b01945420f7d80}
+      \strng{authorbibnamehash}{a7cf026a14a6ceae41b01945420f7d80}
+      \strng{authornamehash}{a7cf026a14a6ceae41b01945420f7d80}
+      \strng{authorfullhash}{a7cf026a14a6ceae41b01945420f7d80}
+      \field{sortinit}{5}
+      \field{sortinithash}{20e9b4b0b173788c5dace24730f47d8c}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{month}{9}
+      \field{title}{Introducing {System One} Models \& {Jev}}
+      \field{urlday}{6}
+      \field{urlmonth}{11}
+      \field{urlyear}{2026}
+      \field{year}{2026}
+      \field{urldateera}{ce}
+      \verb{urlraw}
+      \verb https://typesafe.ai/blog/introducing-system-one-models-and-jev
+      \endverb
+      \verb{url}
+      \verb https://typesafe.ai/blog/introducing-system-one-models-and-jev
+      \endverb
+    \endentry
+    \entry{li2026jevjudge}{misc}{}
+      \name{author}{4}{}{%
+        {{hash=fd4a49f30089799e1c90859fdbc693ea}{%
+           family={Li},
+           familyi={L\bibinitperiod},
+           given={Yubo},
+           giveni={Y\bibinitperiod}}}%
+        {{hash=166039efdfc20543ee7067f295e07dee}{%
+           family={Miao},
+           familyi={M\bibinitperiod},
+           given={Yidi},
+           giveni={Y\bibinitperiod}}}%
+        {{hash=0188ed2a99e9937e91332d44ba7c01b3}{%
+           family={Krishnan},
+           familyi={K\bibinitperiod},
+           given={Ramayya},
+           giveni={R\bibinitperiod}}}%
+        {{hash=507c0a626e1870f49ce2b5c5f6707e84}{%
+           family={Padman},
+           familyi={P\bibinitperiod},
+           given={Rema},
+           giveni={R\bibinitperiod}}}%
+      }
+      \strng{namehash}{829348ff5514f5631c64914420a29ca8}
+      \strng{fullhash}{b1b7de24eb606a1b17e125937f8bd00a}
+      \strng{bibnamehash}{829348ff5514f5631c64914420a29ca8}
+      \strng{authorbibnamehash}{829348ff5514f5631c64914420a29ca8}
+      \strng{authornamehash}{829348ff5514f5631c64914420a29ca8}
+      \strng{authorfullhash}{b1b7de24eb606a1b17e125937f8bd00a}
+      \field{sortinit}{6}
+      \field{sortinithash}{b33bc299efb3c36abec520a4c896a66d}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{eprintclass}{cs.AI}
+      \field{eprinttype}{arXiv}
+      \field{title}{{JEV}-as-a-{Judge}: Accept When Confident, Escalate When Unsure}
+      \field{year}{2026}
+      \verb{eprint}
+      \verb 2609.26550
+      \endverb
+    \endentry
+    \entry{caldeira2027iv}{unpublished}{}
+      \name{author}{4}{}{%
+        {{hash=b9cc5fbe1842af11d0c599da23672815}{%
+           family={Caldeira},
+           familyi={C\bibinitperiod},
+           given={Tiago},
+           giveni={T\bibinitperiod}}}%
+        {{hash=16247fa6677d64d314c53e50cb9e8fa6}{%
+           family={Khonji},
+           familyi={K\bibinitperiod},
+           given={Majid},
+           giveni={M\bibinitperiod}}}%
+        {{hash=2043b69c7dd389d1347d8b7be6ad5665}{%
+           family={Dias},
+           familyi={D\bibinitperiod},
+           given={Jorge},
+           giveni={J\bibinitperiod}}}%
+        {{hash=20373cc6c904c819b0945db23115fd24}{%
+           family={Lima},
+           familyi={L\bibinitperiod},
+           given={Pedro\bibnamedelima U.},
+           giveni={P\bibinitperiod\bibinitdelim U\bibinitperiod}}}%
+      }
+      \strng{namehash}{47b8d892c76559a7e7e0da14312e454b}
+      \strng{fullhash}{cb88b2e3b1eebcba69e469e53eaa62e0}
+      \strng{bibnamehash}{47b8d892c76559a7e7e0da14312e454b}
+      \strng{authorbibnamehash}{47b8d892c76559a7e7e0da14312e454b}
+      \strng{authornamehash}{47b8d892c76559a7e7e0da14312e454b}
+      \strng{authorfullhash}{cb88b2e3b1eebcba69e469e53eaa62e0}
+      \field{extraname}{1}
+      \field{sortinit}{7}
+      \field{sortinithash}{108d0be1b1bee9773a1173443802c0a3}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{Under review}
+      \field{title}{Building Data-Driven Traffic Layers for Hierarchical Graph {MDP} Route Planning}
+      \field{year}{2026}
+    \endentry
+    \entry{he2019roadtagger}{inproceedings}{}
+      \name{author}{7}{}{%
+        {{hash=1773cbd4d54d6e95f8f6348b984a9b7b}{%
+           family={He},
+           familyi={H\bibinitperiod},
+           given={Songtao},
+           giveni={S\bibinitperiod}}}%
+        {{hash=2804787bf93a8e9f9d6940eacddc034a}{%
+           family={Bastani},
+           familyi={B\bibinitperiod},
+           given={Favyen},
+           giveni={F\bibinitperiod}}}%
+        {{hash=54fe8f43ee0c71e7ec109d0a8df9ec3f}{%
+           family={Abbar},
+           familyi={A\bibinitperiod},
+           given={Sofiane},
+           giveni={S\bibinitperiod}}}%
+        {{hash=21c3a07115a81fefe4f182bfa053b59a}{%
+           family={Alizadeh},
+           familyi={A\bibinitperiod},
+           given={Mohammad},
+           giveni={M\bibinitperiod}}}%
+        {{hash=ec394c5150bcaf5dac455aa9e3221f4e}{%
+           family={Balakrishnan},
+           familyi={B\bibinitperiod},
+           given={Hari},
+           giveni={H\bibinitperiod}}}%
+        {{hash=54ff2f270b001c9403fc0563fe52d8aa}{%
+           family={Chawla},
+           familyi={C\bibinitperiod},
+           given={Sanjay},
+           giveni={S\bibinitperiod}}}%
+        {{hash=8b530348ffa5a0cfb0b9827772f501e9}{%
+           family={Madden},
+           familyi={M\bibinitperiod},
+           given={Samuel},
+           giveni={S\bibinitperiod}}}%
+      }
+      \strng{namehash}{9885ef669352d6e21f78eaf667d7f62f}
+      \strng{fullhash}{c643389eff1e9cade075a06cef4dc7c6}
+      \strng{bibnamehash}{9885ef669352d6e21f78eaf667d7f62f}
+      \strng{authorbibnamehash}{9885ef669352d6e21f78eaf667d7f62f}
+      \strng{authornamehash}{9885ef669352d6e21f78eaf667d7f62f}
+      \strng{authorfullhash}{c643389eff1e9cade075a06cef4dc7c6}
+      \field{sortinit}{8}
+      \field{sortinithash}{a231b008ebf0ecbe0b4d96dcc159445f}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proceedings of the AAAI Conference on Artificial Intelligence}
+      \field{note}{arXiv:1912.12408 (2019)}
+      \field{number}{06}
+      \field{title}{{RoadTagger}: Robust road attribute inference with graph neural networks}
+      \field{volume}{34}
+      \field{year}{2020}
+      \field{pages}{10965\bibrangedash 10972}
+      \range{pages}{8}
+      \verb{doi}
+      \verb 10.1609/aaai.v34i06.6730
+      \endverb
+    \endentry
+    \entry{cirstea2020road}{inproceedings}{}
+      \name{author}{6}{}{%
+        {{hash=b33790994de82966369163ccaa5cb4e2}{%
+           family={Cirstea},
+           familyi={C\bibinitperiod},
+           given={Razvan-Gabriel},
+           giveni={R\bibinithyphendelim G\bibinitperiod}}}%
+        {{hash=2978f0704b220e2222d925af0fd76f41}{%
+           family={Gústafsson},
+           familyi={G\bibinitperiod},
+           given={Hilmar},
+           giveni={H\bibinitperiod}}}%
+        {{hash=d1017f358a936f33a812eb6ee25e9a25}{%
+           family={Pedersen},
+           familyi={P\bibinitperiod},
+           given={Rasmus\bibnamedelimb Riis\bibnamedelima Gr{ø}nb{æ}k},
+           giveni={R\bibinitperiod\bibinitdelim R\bibinitperiod\bibinitdelim G\bibinitperiod}}}%
+        {{hash=572ddd30a26215d563779ed17980661d}{%
+           family={Sehested},
+           familyi={S\bibinitperiod},
+           given={Rolf\bibnamedelimb Hakon\bibnamedelima Verder},
+           giveni={R\bibinitperiod\bibinitdelim H\bibinitperiod\bibinitdelim V\bibinitperiod}}}%
+        {{hash=4ddbfa24fe4ff738818ef4b3e42c24b9}{%
+           family={Winkler},
+           familyi={W\bibinitperiod},
+           given={Tamas\bibnamedelima Imre},
+           giveni={T\bibinitperiod\bibinitdelim I\bibinitperiod}}}%
+        {{hash=68d4747f396b8c8dd2209ca3a8ea466a}{%
+           family={Yang},
+           familyi={Y\bibinitperiod},
+           given={Bin},
+           giveni={B\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {IEEE}%
+      }
+      \strng{namehash}{b88172cd6255f06f4f27fcff7dc8a5ac}
+      \strng{fullhash}{5a408129bfe3adb14a03bd12379b20a0}
+      \strng{bibnamehash}{b88172cd6255f06f4f27fcff7dc8a5ac}
+      \strng{authorbibnamehash}{b88172cd6255f06f4f27fcff7dc8a5ac}
+      \strng{authornamehash}{b88172cd6255f06f4f27fcff7dc8a5ac}
+      \strng{authorfullhash}{5a408129bfe3adb14a03bd12379b20a0}
+      \field{sortinit}{9}
+      \field{sortinithash}{0a5ebc79d83c96b6579069544c73c7d4}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proceedings of the 21st IEEE International Conference on Mobile Data Management (MDM)}
+      \field{title}{A Road Segment Attribute Completion System}
+      \field{year}{2020}
+      \field{pages}{236\bibrangedash 237}
+      \range{pages}{2}
+      \verb{doi}
+      \verb 10.1109/MDM48529.2020.00054
+      \endverb
+    \endentry
+    \entry{ertler2020mtsd}{inproceedings}{}
+      \name{author}{6}{}{%
+        {{hash=07e6e69134ec6e2df11ffd71e88e62f4}{%
+           family={Ertler},
+           familyi={E\bibinitperiod},
+           given={Christian},
+           giveni={C\bibinitperiod}}}%
+        {{hash=1883e6049780aab5252c58bd636ba5da}{%
+           family={Mislej},
+           familyi={M\bibinitperiod},
+           given={Jerneja},
+           giveni={J\bibinitperiod}}}%
+        {{hash=6978bab9d04e6973c152e000375ae381}{%
+           family={Ollmann},
+           familyi={O\bibinitperiod},
+           given={Tobias},
+           giveni={T\bibinitperiod}}}%
+        {{hash=3f543b20ea038a15d7e0248ffa6161df}{%
+           family={Porzi},
+           familyi={P\bibinitperiod},
+           given={Lorenzo},
+           giveni={L\bibinitperiod}}}%
+        {{hash=f781627ea0cea989087738d6e799b337}{%
+           family={Neuhold},
+           familyi={N\bibinitperiod},
+           given={Gerhard},
+           giveni={G\bibinitperiod}}}%
+        {{hash=79a1005775aa18b81d0d2cf13974a1c4}{%
+           family={Kuang},
+           familyi={K\bibinitperiod},
+           given={Yubin},
+           giveni={Y\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {Springer}%
+      }
+      \strng{namehash}{cd27a56af3c9fd252bb7364767147b35}
+      \strng{fullhash}{1a7d65c1dd85d26479be4348d02719fe}
+      \strng{bibnamehash}{cd27a56af3c9fd252bb7364767147b35}
+      \strng{authorbibnamehash}{cd27a56af3c9fd252bb7364767147b35}
+      \strng{authornamehash}{cd27a56af3c9fd252bb7364767147b35}
+      \strng{authorfullhash}{1a7d65c1dd85d26479be4348d02719fe}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{European Conference on Computer Vision (ECCV)}
+      \field{title}{The {Mapillary} Traffic Sign Dataset for Detection and Classification on a Global Scale}
+      \field{year}{2020}
+      \field{pages}{68\bibrangedash 84}
+      \range{pages}{17}
+    \endentry
+    \entry{houben2013gtsdb}{inproceedings}{}
+      \name{author}{5}{}{%
+        {{hash=5ff5df46d2eef467485b4bfb78587600}{%
+           family={Houben},
+           familyi={H\bibinitperiod},
+           given={Sebastian},
+           giveni={S\bibinitperiod}}}%
+        {{hash=d7288bf0b47a9c60f30d376ad3fa7231}{%
+           family={Stallkamp},
+           familyi={S\bibinitperiod},
+           given={Johannes},
+           giveni={J\bibinitperiod}}}%
+        {{hash=bf69c144e563da1258d40c053d12dfb9}{%
+           family={Salmen},
+           familyi={S\bibinitperiod},
+           given={Jan},
+           giveni={J\bibinitperiod}}}%
+        {{hash=d01b904ab87151c4aa7d962f5ec15923}{%
+           family={Schlipsing},
+           familyi={S\bibinitperiod},
+           given={Marc},
+           giveni={M\bibinitperiod}}}%
+        {{hash=7848f2716625f371de810c3dbdf1d904}{%
+           family={Igel},
+           familyi={I\bibinitperiod},
+           given={Christian},
+           giveni={C\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {IEEE}%
+      }
+      \strng{namehash}{5f71fdbcebb3adfa9ff971adede57de3}
+      \strng{fullhash}{509e81fa4d10c8fc2758ea99235fca8e}
+      \strng{bibnamehash}{5f71fdbcebb3adfa9ff971adede57de3}
+      \strng{authorbibnamehash}{5f71fdbcebb3adfa9ff971adede57de3}
+      \strng{authornamehash}{5f71fdbcebb3adfa9ff971adede57de3}
+      \strng{authorfullhash}{509e81fa4d10c8fc2758ea99235fca8e}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{International Joint Conference on Neural Networks (IJCNN)}
+      \field{title}{Detection of Traffic Signs in Real-World Images: The {German} Traffic Sign Detection Benchmark}
+      \field{year}{2013}
+    \endentry
+    \entry{cui2024llm4ad}{misc}{}
+      \true{moreauthor}
+      \true{morelabelname}
+      \name{author}{1}{}{%
+        {{hash=9e24ba919b5b64b92edbcd99491413f0}{%
+           family={Cui},
+           familyi={C\bibinitperiod},
+           given={Can},
+           giveni={C\bibinitperiod}}}%
+      }
+      \strng{namehash}{9fc18b730e9a83e88ddfa80853a988d4}
+      \strng{fullhash}{9fc18b730e9a83e88ddfa80853a988d4}
+      \strng{bibnamehash}{9fc18b730e9a83e88ddfa80853a988d4}
+      \strng{authorbibnamehash}{9fc18b730e9a83e88ddfa80853a988d4}
+      \strng{authornamehash}{9fc18b730e9a83e88ddfa80853a988d4}
+      \strng{authorfullhash}{9fc18b730e9a83e88ddfa80853a988d4}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{eprintclass}{cs.RO}
+      \field{eprinttype}{arXiv}
+      \field{title}{{LLM4AD}: Large Language Models for Autonomous Driving -- Concept, Review, Benchmark, Experiments, and Future Trends}
+      \field{year}{2024}
+      \verb{eprint}
+      \verb 2410.15281
+      \endverb
+    \endentry
+    \entry{caldeira2026intechopen}{misc}{}
+      \name{author}{2}{}{%
+        {{hash=b9cc5fbe1842af11d0c599da23672815}{%
+           family={Caldeira},
+           familyi={C\bibinitperiod},
+           given={Tiago},
+           giveni={T\bibinitperiod}}}%
+        {{hash=20373cc6c904c819b0945db23115fd24}{%
+           family={Lima},
+           familyi={L\bibinitperiod},
+           given={Pedro\bibnamedelima U.},
+           giveni={P\bibinitperiod\bibinitdelim U\bibinitperiod}}}%
+      }
+      \strng{namehash}{f5e02d8e56611a6e9e4eb69cc0896777}
+      \strng{fullhash}{f5e02d8e56611a6e9e4eb69cc0896777}
+      \strng{bibnamehash}{f5e02d8e56611a6e9e4eb69cc0896777}
+      \strng{authorbibnamehash}{f5e02d8e56611a6e9e4eb69cc0896777}
+      \strng{authornamehash}{f5e02d8e56611a6e9e4eb69cc0896777}
+      \strng{authorfullhash}{f5e02d8e56611a6e9e4eb69cc0896777}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{howpublished}{Book chapter, IntechOpen, accepted, in revision}
+      \field{title}{Bridging Natural Language and Algorithmic Transparency in Decision Support Systems}
+      \field{year}{2026}
+    \endentry
+    \entry{deusser2026jev}{misc}{}
+      \name{author}{3}{}{%
+        {{hash=4b14c6e2ae075da9a2b9b164db527273}{%
+           family={Deu{ß}er},
+           familyi={D\bibinitperiod},
+           given={Tobias},
+           giveni={T\bibinitperiod}}}%
+        {{hash=4d5ddda823d383ceb7d17fab6973c3e9}{%
+           family={Sparrenberg},
+           familyi={S\bibinitperiod},
+           given={Lorenz},
+           giveni={L\bibinitperiod}}}%
+        {{hash=63b7412f5a4ed5097d846705eb11b5b9}{%
+           family={Sifa},
+           familyi={S\bibinitperiod},
+           given={Rafet},
+           giveni={R\bibinitperiod}}}%
+      }
+      \strng{namehash}{ed49c7b3642a15006279bbad29b4a709}
+      \strng{fullhash}{ed49c7b3642a15006279bbad29b4a709}
+      \strng{bibnamehash}{ed49c7b3642a15006279bbad29b4a709}
+      \strng{authorbibnamehash}{ed49c7b3642a15006279bbad29b4a709}
+      \strng{authornamehash}{ed49c7b3642a15006279bbad29b4a709}
+      \strng{authorfullhash}{ed49c7b3642a15006279bbad29b4a709}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{eprintclass}{cs.CL}
+      \field{eprinttype}{arXiv}
+      \field{title}{Evaluating and Benchmarking the {System One} Model {Jev}}
+      \field{year}{2026}
+      \verb{eprint}
+      \verb 2609.37647
+      \endverb
+    \endentry
+    \entry{tang2026audit}{misc}{}
+      \name{author}{2}{}{%
+        {{hash=4aafa425e925f7cce8355a98b8ff2200}{%
+           family={Tang},
+           familyi={T\bibinitperiod},
+           given={Lijuan},
+           giveni={L\bibinitperiod}}}%
+        {{hash=5e31404818e2e77e1c555c9908c0f077}{%
+           family={Zheng},
+           familyi={Z\bibinitperiod},
+           given={Yuemeng},
+           giveni={Y\bibinitperiod}}}%
+      }
+      \strng{namehash}{a5bc5fc2d7b9399d6d7d90c3c46684ee}
+      \strng{fullhash}{a5bc5fc2d7b9399d6d7d90c3c46684ee}
+      \strng{bibnamehash}{a5bc5fc2d7b9399d6d7d90c3c46684ee}
+      \strng{authorbibnamehash}{a5bc5fc2d7b9399d6d7d90c3c46684ee}
+      \strng{authornamehash}{a5bc5fc2d7b9399d6d7d90c3c46684ee}
+      \strng{authorfullhash}{a5bc5fc2d7b9399d6d7d90c3c46684ee}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{eprintclass}{cs.CL}
+      \field{eprinttype}{arXiv}
+      \field{title}{Typed Decision Models: An Early Evidence Audit and Evaluation Checklist}
+      \field{year}{2026}
+      \verb{eprint}
+      \verb 2609.32160
+      \endverb
+    \endentry
+    \entry{decidedontgenerate2026}{misc}{}
+      \name{author}{4}{}{%
+        {{hash=71bfdcf1b852c5553c68a01c5537dc66}{%
+           family={Zhang},
+           familyi={Z\bibinitperiod},
+           given={Yiqun},
+           giveni={Y\bibinitperiod}}}%
+        {{hash=d38d918132b6bdda14c84c54a09a5aa0}{%
+           family={Wang},
+           familyi={W\bibinitperiod},
+           given={Peidong},
+           giveni={P\bibinitperiod}}}%
+        {{hash=f3bc9f203444e5a562999099c4ee9eca}{%
+           family={Wang},
+           familyi={W\bibinitperiod},
+           given={Zihan},
+           giveni={Z\bibinitperiod}}}%
+        {{hash=1fdbe6573824ffd09db88df8bfcf769f}{%
+           family={Feng},
+           familyi={F\bibinitperiod},
+           given={Shi},
+           giveni={S\bibinitperiod}}}%
+      }
+      \strng{namehash}{be9688573eb88963e7effe4a0265e26e}
+      \strng{fullhash}{f7a58d6b927751f9bc039227e4f19f4a}
+      \strng{bibnamehash}{be9688573eb88963e7effe4a0265e26e}
+      \strng{authorbibnamehash}{be9688573eb88963e7effe4a0265e26e}
+      \strng{authornamehash}{be9688573eb88963e7effe4a0265e26e}
+      \strng{authorfullhash}{f7a58d6b927751f9bc039227e4f19f4a}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{eprintclass}{cs.CL}
+      \field{eprinttype}{arXiv}
+      \field{title}{Decide, Don't Generate: Competitive Dimensional {ABSA} with {Jev}'s Typed Decisions}
+      \field{year}{2026}
+      \verb{eprint}
+      \verb 2609.35293
+      \endverb
+    \endentry
+    \entry{pixels2026}{misc}{}
+      \name{author}{3}{}{%
+        {{hash=01e1506050cfb7bd72f49e911006e22c}{%
+           family={Zhou},
+           familyi={Z\bibinitperiod},
+           given={Xunlan},
+           giveni={X\bibinitperiod}}}%
+        {{hash=dcea83081110fc6681b618e6d25b4a93}{%
+           family={Yang},
+           familyi={Y\bibinitperiod},
+           given={Xianliang},
+           giveni={X\bibinitperiod}}}%
+        {{hash=1a85fb4271591180033cc6d2d2310539}{%
+           family={Zhao},
+           familyi={Z\bibinitperiod},
+           given={Li},
+           giveni={L\bibinitperiod}}}%
+      }
+      \strng{namehash}{3738ac9988fb340bed61fffe589b688e}
+      \strng{fullhash}{3738ac9988fb340bed61fffe589b688e}
+      \strng{bibnamehash}{3738ac9988fb340bed61fffe589b688e}
+      \strng{authorbibnamehash}{3738ac9988fb340bed61fffe589b688e}
+      \strng{authornamehash}{3738ac9988fb340bed61fffe589b688e}
+      \strng{authorfullhash}{3738ac9988fb340bed61fffe589b688e}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{eprintclass}{cs.CV}
+      \field{eprinttype}{arXiv}
+      \field{title}{From Text Decisions to Pixels: An Study of {Jev}-Style Visual Choice Model}
+      \field{year}{2026}
+      \verb{eprint}
+      \verb 2609.29283
+      \endverb
+    \endentry
+    \entry{visualjev2026}{misc}{}
+      \name{author}{2}{}{%
+        {{hash=72d706d4feb8e225e77133807f9c19ba}{%
+           family={Yu},
+           familyi={Y\bibinitperiod},
+           given={Guanxu},
+           giveni={G\bibinitperiod}}}%
+        {{hash=184ec0efd9c0d43a4bba10b33de7414f}{%
+           family={Yao},
+           familyi={Y\bibinitperiod},
+           given={Yuhang},
+           giveni={Y\bibinitperiod}}}%
+      }
+      \strng{namehash}{a341f75c6f203dcee57ec745f76d141f}
+      \strng{fullhash}{a341f75c6f203dcee57ec745f76d141f}
+      \strng{bibnamehash}{a341f75c6f203dcee57ec745f76d141f}
+      \strng{authorbibnamehash}{a341f75c6f203dcee57ec745f76d141f}
+      \strng{authornamehash}{a341f75c6f203dcee57ec745f76d141f}
+      \strng{authorfullhash}{a341f75c6f203dcee57ec745f76d141f}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{eprintclass}{cs.CV}
+      \field{eprinttype}{arXiv}
+      \field{title}{Visual {Jev}: Accurate and Efficient Decisions from Shared Visual Context}
+      \field{year}{2026}
+      \verb{eprint}
+      \verb 2609.25845
+      \endverb
+    \endentry
+    \entry{decisionrobust2026}{misc}{}
+      \name{author}{7}{}{%
+        {{hash=5de93e31be7aba3b8203ea73cc87e3ba}{%
+           family={Lan},
+           familyi={L\bibinitperiod},
+           given={Yifan},
+           giveni={Y\bibinitperiod}}}%
+        {{hash=6120aca3681c0c3b59fc2463ac292718}{%
+           family={Liu},
+           familyi={L\bibinitperiod},
+           given={Zhongye},
+           giveni={Z\bibinitperiod}}}%
+        {{hash=e248e014f7753d6162908d23c4fefd4c}{%
+           family={Chang},
+           familyi={C\bibinitperiod},
+           given={Yurui},
+           giveni={Y\bibinitperiod}}}%
+        {{hash=967207125d41c327b8489c6a35f6de59}{%
+           family={Wang},
+           familyi={W\bibinitperiod},
+           given={Hanyu},
+           giveni={H\bibinitperiod}}}%
+        {{hash=5401596d647ac3282d65c00e2cdcaccd}{%
+           family={Du},
+           familyi={D\bibinitperiod},
+           given={Yongkang},
+           giveni={Y\bibinitperiod}}}%
+        {{hash=91ab7372f36b83a7b8f77fe41e7d28e1}{%
+           family={Lin},
+           familyi={L\bibinitperiod},
+           given={Lu},
+           giveni={L\bibinitperiod}}}%
+        {{hash=976ff3d638254bc84287783be910c8ab}{%
+           family={Chen},
+           familyi={C\bibinitperiod},
+           given={Jinghui},
+           giveni={J\bibinitperiod}}}%
+      }
+      \strng{namehash}{55184e4046cd0903c86c246e4b4976e8}
+      \strng{fullhash}{8f8f025644f1942e72a8ff3867b06514}
+      \strng{bibnamehash}{55184e4046cd0903c86c246e4b4976e8}
+      \strng{authorbibnamehash}{55184e4046cd0903c86c246e4b4976e8}
+      \strng{authornamehash}{55184e4046cd0903c86c246e4b4976e8}
+      \strng{authorfullhash}{8f8f025644f1942e72a8ff3867b06514}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{eprintclass}{cs.CL}
+      \field{eprinttype}{arXiv}
+      \field{title}{{DecisionRobust}: Benchmarking Robustness for {JEV}-Style Decision Models Across Text and Vision}
+      \field{year}{2026}
+      \verb{eprint}
+      \verb 2610.19118
+      \endverb
+    \endentry
+    \entry{jevbench2026}{misc}{}
+      \name{author}{2}{}{%
+        {{hash=c879606c38deff296d38800b4889ab8f}{%
+           family={Pai},
+           familyi={P\bibinitperiod},
+           given={Dheeraj\bibnamedelima Mohandas},
+           giveni={D\bibinitperiod\bibinitdelim M\bibinitperiod}}}%
+        {{hash=12699150506751419db7eb0c0cc63f10}{%
+           family={Xian},
+           familyi={X\bibinitperiod},
+           given={Lu},
+           giveni={L\bibinitperiod}}}%
+      }
+      \strng{namehash}{76775f87311af318421326be74422cf5}
+      \strng{fullhash}{76775f87311af318421326be74422cf5}
+      \strng{bibnamehash}{76775f87311af318421326be74422cf5}
+      \strng{authorbibnamehash}{76775f87311af318421326be74422cf5}
+      \strng{authornamehash}{76775f87311af318421326be74422cf5}
+      \strng{authorfullhash}{76775f87311af318421326be74422cf5}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{howpublished}{Preprints.org}
+      \field{title}{{JevBench}: An Open Evaluation Framework for Typed Decision Models}
+      \field{year}{2026}
+      \verb{doi}
+      \verb 10.20944/preprints202610.0181.v1
+      \endverb
+    \endentry
+    \entry{llm2jev2026}{misc}{}
+      \name{author}{2}{}{%
+        {{hash=f29f16103d47cb547a785ee081268c6c}{%
+           family={Li},
+           familyi={L\bibinitperiod},
+           given={Yinheng},
+           giveni={Y\bibinitperiod}}}%
+        {{hash=b57e5e08d73f4c9f5259215875ba7ec2}{%
+           family={Wagle},
+           familyi={W\bibinitperiod},
+           given={Justin},
+           giveni={J\bibinitperiod}}}%
+      }
+      \strng{namehash}{54d9797f17cf89d538da88fa5d9eed7a}
+      \strng{fullhash}{54d9797f17cf89d538da88fa5d9eed7a}
+      \strng{bibnamehash}{54d9797f17cf89d538da88fa5d9eed7a}
+      \strng{authorbibnamehash}{54d9797f17cf89d538da88fa5d9eed7a}
+      \strng{authornamehash}{54d9797f17cf89d538da88fa5d9eed7a}
+      \strng{authorfullhash}{54d9797f17cf89d538da88fa5d9eed7a}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{eprintclass}{cs.CL}
+      \field{eprinttype}{arXiv}
+      \field{title}{{LLM}-as-{Jev}: {LLMs} Are Already {Jev}-Style Decision Models: When and How to Fine-Tune Them}
+      \field{year}{2026}
+      \verb{eprint}
+      \verb 2610.02076
+      \endverb
+    \endentry
+    \entry{caldeira2025iv}{inproceedings}{}
+      \true{moreauthor}
+      \true{morelabelname}
+      \name{author}{1}{}{%
+        {{hash=741d9e3bc4c12f3ce6c365e3b4552c3b}{%
+           family={Caldeira},
+           familyi={C\bibinitperiod},
+           given={T.},
+           giveni={T\bibinitperiod}}}%
+      }
+      \strng{namehash}{8a63a86ef0ed563400dc9d4467f5d5c6}
+      \strng{fullhash}{8a63a86ef0ed563400dc9d4467f5d5c6}
+      \strng{bibnamehash}{8a63a86ef0ed563400dc9d4467f5d5c6}
+      \strng{authorbibnamehash}{8a63a86ef0ed563400dc9d4467f5d5c6}
+      \strng{authornamehash}{8a63a86ef0ed563400dc9d4467f5d5c6}
+      \strng{authorfullhash}{8a63a86ef0ed563400dc9d4467f5d5c6}
+      \field{extraname}{2}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Navigating Uncertainty Workshop: High-Integrity Localization, Mapping, and Perception for Autonomous Driving, IEEE Intelligent Vehicles Symposium (IV)}
+      \field{title}{Adaptive Urban Navigation Using Graph-Based Markov Decision Chains}
+      \field{year}{2025}
+    \endentry
+    \entry{yt_driveA}{online}{}
+      \name{author}{1}{}{%
+        {{hash=8f8f04a4b598e8e624dd96dd23dcb4ec}{%
+           family={{yham79}},
+           familyi={y\bibinitperiod}}}%
+      }
+      \list{organization}{1}{%
+        {YouTube}%
+      }
+      \strng{namehash}{8f8f04a4b598e8e624dd96dd23dcb4ec}
+      \strng{fullhash}{8f8f04a4b598e8e624dd96dd23dcb4ec}
+      \strng{bibnamehash}{8f8f04a4b598e8e624dd96dd23dcb4ec}
+      \strng{authorbibnamehash}{8f8f04a4b598e8e624dd96dd23dcb4ec}
+      \strng{authornamehash}{8f8f04a4b598e8e624dd96dd23dcb4ec}
+      \strng{authorfullhash}{8f8f04a4b598e8e624dd96dd23dcb4ec}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{Portrait, $360\times640$ as downloaded.}
+      \field{title}{Yas Island drive, highway exit to Yas Mall car park (YouTube Short, 78 s)}
+      \field{urlday}{7}
+      \field{urlmonth}{11}
+      \field{urlyear}{2026}
+      \field{year}{2026}
+      \field{urldateera}{ce}
+      \verb{urlraw}
+      \verb https://www.youtube.com/shorts/aOTf93VpiPI
+      \endverb
+      \verb{url}
+      \verb https://www.youtube.com/shorts/aOTf93VpiPI
+      \endverb
+    \endentry
+    \entry{yt_driveB}{online}{}
+      \name{author}{1}{}{%
+        {{hash=3bbb1733498f2280992d2b9802c1dfd9}{%
+           family={{Travel Creator}},
+           familyi={T\bibinitperiod}}}%
+      }
+      \list{organization}{1}{%
+        {YouTube}%
+      }
+      \strng{namehash}{3bbb1733498f2280992d2b9802c1dfd9}
+      \strng{fullhash}{3bbb1733498f2280992d2b9802c1dfd9}
+      \strng{bibnamehash}{3bbb1733498f2280992d2b9802c1dfd9}
+      \strng{authorbibnamehash}{3bbb1733498f2280992d2b9802c1dfd9}
+      \strng{authornamehash}{3bbb1733498f2280992d2b9802c1dfd9}
+      \strng{authorfullhash}{3bbb1733498f2280992d2b9802c1dfd9}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{Landscape, $640\times360$ as downloaded.}
+      \field{title}{Yas Island day driving tour, Abu Dhabi (YouTube, 24 min 46 s)}
+      \field{urlday}{7}
+      \field{urlmonth}{11}
+      \field{urlyear}{2026}
+      \field{year}{2026}
+      \field{urldateera}{ce}
+      \verb{urlraw}
+      \verb https://www.youtube.com/watch?v=JhU-ga27Atg
+      \endverb
+      \verb{url}
+      \verb https://www.youtube.com/watch?v=JhU-ga27Atg
+      \endverb
+    \endentry
+    \entry{caldeira2025autonomous}{inproceedings}{}
+      \name{author}{4}{}{%
+        {{hash=b9cc5fbe1842af11d0c599da23672815}{%
+           family={Caldeira},
+           familyi={C\bibinitperiod},
+           given={Tiago},
+           giveni={T\bibinitperiod}}}%
+        {{hash=16247fa6677d64d314c53e50cb9e8fa6}{%
+           family={Khonji},
+           familyi={K\bibinitperiod},
+           given={Majid},
+           giveni={M\bibinitperiod}}}%
+        {{hash=2043b69c7dd389d1347d8b7be6ad5665}{%
+           family={Dias},
+           familyi={D\bibinitperiod},
+           given={Jorge},
+           giveni={J\bibinitperiod}}}%
+        {{hash=20373cc6c904c819b0945db23115fd24}{%
+           family={Lima},
+           familyi={L\bibinitperiod},
+           given={Pedro\bibnamedelima U},
+           giveni={P\bibinitperiod\bibinitdelim U\bibinitperiod}}}%
+      }
+      \list{organization}{1}{%
+        {Springer}%
+      }
+      \strng{namehash}{47b8d892c76559a7e7e0da14312e454b}
+      \strng{fullhash}{cb88b2e3b1eebcba69e469e53eaa62e0}
+      \strng{bibnamehash}{47b8d892c76559a7e7e0da14312e454b}
+      \strng{authorbibnamehash}{47b8d892c76559a7e7e0da14312e454b}
+      \strng{authornamehash}{47b8d892c76559a7e7e0da14312e454b}
+      \strng{authorfullhash}{cb88b2e3b1eebcba69e469e53eaa62e0}
+      \field{extraname}{3}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Doctoral Conference on Computing, Electrical and Industrial Systems}
+      \field{title}{Autonomous Vehicle Decision Making Through Multi-grid Markov Decision Processes}
+      \field{year}{2025}
+      \field{pages}{238\bibrangedash 249}
+      \range{pages}{12}
+    \endentry
+    \entry{qwen25vl2025}{article}{}
+      \true{moreauthor}
+      \true{morelabelname}
+      \name{author}{1}{}{%
+        {{hash=57a8adba5cc2bab3f31533e0cecc106b}{%
+           family={Bai},
+           familyi={B\bibinitperiod},
+           given={Shuai},
+           giveni={S\bibinitperiod}}}%
+      }
+      \strng{namehash}{630dd0397006d5c5de2afc8583ba38fa}
+      \strng{fullhash}{630dd0397006d5c5de2afc8583ba38fa}
+      \strng{bibnamehash}{630dd0397006d5c5de2afc8583ba38fa}
+      \strng{authorbibnamehash}{630dd0397006d5c5de2afc8583ba38fa}
+      \strng{authornamehash}{630dd0397006d5c5de2afc8583ba38fa}
+      \strng{authorfullhash}{630dd0397006d5c5de2afc8583ba38fa}
+      \field{sortinit}{3}
+      \field{sortinithash}{ad6fe7482ffbd7b9f99c9e8b5dccd3d7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{arXiv preprint arXiv:2502.13923}
+      \field{title}{{Qwen2.5-VL} Technical Report}
+      \field{year}{2025}
+    \endentry
+  \enddatalist
+\endrefsection
+\endinput
+
